@@ -143,6 +143,28 @@ export class HTMLMultiCheckboxElement extends AbstractMultiSelectElement {
   static override tagName: string;
 
   /**
+   * @defaultValue `super.observedAttributes.concat("columns")`
+   * @remarks `"columns"` was added in v14.370.
+   */
+  static override observedAttributes: string[];
+
+  /**
+   * The preferred number of columns to render.
+   * @remarks Added in v14.370. Reads and writes the `columns` attribute. Returns `null` unless the
+   * attribute parses to a positive integer; setting a value that is not a positive integer removes the
+   * attribute. The `formGroup` helper sets a default of 3 columns.
+   */
+  get columns(): number | null;
+
+  set columns(value: number | null);
+
+  /**
+   * @remarks Added in v14.370. Sets or removes the `--columns` CSS custom property for `"columns"`, and
+   * forwards every other attribute to `super`.
+   */
+  override attributeChangedCallback(attrName: string, oldValue: string | null, newValue: string | null): void;
+
+  /**
    * @remarks Returns `(HTMLFieldSetElement | HTMLLabelElement)[]` in {@linkcode HTMLMultiCheckboxElement}
    * @privateRemarks Return type left wide for ease of subclassing
    */

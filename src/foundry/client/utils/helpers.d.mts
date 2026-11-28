@@ -3,10 +3,23 @@ import type Document from "#common/abstract/document.d.mts";
 
 /**
  * Clean a provided HTML fragment, closing unbalanced tags and stripping some undesirable properties
- * @param raw - A raw HTML string
+ * @param raw     - A raw HTML string
+ * @param options - Options which affect the cleaning
  * @returns The cleaned HTML content
+ * @remarks v14.371 added the `options` parameter.
  */
-export function cleanHTML(raw: string): string;
+// options: not null (destructured)
+export function cleanHTML(raw: string, options?: CleanHTMLOptions): string;
+
+/** Options for {@linkcode cleanHTML}. */
+export interface CleanHTMLOptions {
+  /**
+   * The user who authored the HTML being cleaned.
+   * @remarks An `<iframe>` from an untrusted domain keeps `allow-scripts` only if this User has the
+   * `TRUSTED` role. Without a User, such an iframe is always restricted to `allow-forms`.
+   */
+  user?: User.Implementation | undefined;
+}
 
 /**
  * Export data content to be saved to a local file

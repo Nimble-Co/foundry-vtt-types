@@ -200,11 +200,19 @@ declare namespace Level {
      * @remarks A `null` `bottom` is treated as `-Infinity`; a `null` `top` is treated as `+Infinity`.
      */
     elevation: fields.SchemaField<{
-      /** @defaultValue `0` */
-      bottom: fields.NumberField<{ required: true; nullable: true; initial: 0 }>;
+      /**
+       * @defaultValue `0`
+       * @remarks The run time option is `extension: -Infinity`. A source value of `null` initializes
+       * as `-Infinity`. TypeScript has no literal type for `-Infinity`, so the option type is `number`.
+       */
+      bottom: fields.ExtendedNumberField<{ required: true; extension: number; initial: 0 }>;
 
-      /** @defaultValue `20` */
-      top: fields.NumberField<{ required: true; nullable: true; initial: 20 }>;
+      /**
+       * @defaultValue `null`
+       * @remarks The run time option is `extension: Infinity`. A source value of `null` initializes
+       * as `Infinity`. TypeScript has no literal type for `Infinity`, so the option type is `number`.
+       */
+      top: fields.ExtendedNumberField<{ required: true; extension: number }>;
     }>;
 
     /**
@@ -311,6 +319,12 @@ declare namespace Level {
      * @defaultValue `{}`
      */
     flags: fields.DocumentFlagsField<Name>;
+
+    /**
+     * An object of creation and access information
+     * @defaultValue see {@linkcode fields.DocumentStatsField}
+     */
+    _stats: fields.DocumentStatsField;
   }
 
   namespace Database {

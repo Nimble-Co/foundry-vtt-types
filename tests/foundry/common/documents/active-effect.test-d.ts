@@ -167,7 +167,8 @@ expectTypeOf(fullTestAE._stats).toEqualTypeOf<
 expectTypeOf(fullTestAE.img).toEqualTypeOf<string | null>();
 // v14 duration shape: `{ value, units, expiry, expired }`. The old `startTime`/`seconds`/`rounds`/
 // `turns`/`startRound`/`startTurn`/`combat` sub-fields were removed; start-related data moved to `start`.
-expectTypeOf(fullTestAE.duration.value).toEqualTypeOf<number | null>();
+// `value` is an ExtendedNumberField since 14.370: a source `null` initializes as `Infinity`
+expectTypeOf(fullTestAE.duration.value).toEqualTypeOf<number>();
 expectTypeOf(fullTestAE.duration.units).toExtend<string>();
 expectTypeOf(fullTestAE.duration.expiry).toEqualTypeOf<string | null>();
 expectTypeOf(fullTestAE.duration.expired).toBeBoolean();

@@ -1776,6 +1776,123 @@ declare namespace NumberField {
 }
 
 /**
+ * A subclass of {@linkcode NumberField} which permits one infinite value, stored as `null` in source data.
+ * @template Options         - the options of the ExtendedNumberField instance
+ * @template AssignmentType  - the type of the allowed assignment values of the ExtendedNumberField
+ * @template InitializedType - the type of the initialized values of the ExtendedNumberField
+ * @template PersistedType   - the type of the persisted values of the ExtendedNumberField
+ * @remarks
+ * Defaults:
+ * - AssignmentType: `number | null | undefined`
+ * - InitializedType: `number`
+ * - PersistedType: `number | null`
+ * - InitialValue: `null`
+ *
+ * The field is always nullable. The constructor throws if `nullable` is `false`. A source value of
+ * `null` becomes the `extension` value after initialization, so the initialized type is never `null`.
+ */
+declare class ExtendedNumberField<
+  const Options extends ExtendedNumberField.Options = ExtendedNumberField.DefaultOptions,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
+  const AssignmentType = ExtendedNumberField.AssignmentType<Options>,
+  const InitializedType = ExtendedNumberField.InitializedType<Options>,
+  const PersistedType extends number | null | undefined = NumberField.InitializedType<Options>,
+> extends NumberField<Options, AssignmentType, InitializedType, PersistedType> {
+  /**
+   * @param options - Options which configure the behavior of the field
+   * @param context - Additional context which describes the field
+   * @remarks Throws if `nullable` is `false`. Throws if `extension` is neither `Infinity` nor
+   * `-Infinity` after inference. The value is inferred only if exactly one of `min` and `max` is
+   * finite: a finite `min` infers `Infinity`, a finite `max` infers `-Infinity`.
+   */
+  // options: not null (unchecked `in` operation in super), context: not null (destructured in super)
+  constructor(options?: Options, context?: DataField.ConstructionContext);
+
+  /** @defaultValue `true` */
+  override nullable: boolean;
+
+  /**
+   * The infinite value added to the permitted numbers of the field. Source data stores it as `null`.
+   * @defaultValue `undefined`
+   * @remarks The run time permits only `Infinity` and `-Infinity`. TypeScript has no literal type for
+   * either value, so this is `number`.
+   */
+  extension: number | undefined;
+
+  protected static override get _defaults(): ExtendedNumberField.Options;
+
+  /** @remarks Returns `null` for `""` and for the `extension` value */
+  protected override _cast(value: unknown): AssignmentType;
+
+  /**
+   * @remarks Returns `extension` in place of `null`. `model` and `options` are unused in
+   * `ExtendedNumberField`
+   */
+  override initialize(
+    value: PersistedType,
+    model: DataModel.Any,
+    options?: DataField.InitializeOptions,
+  ): InitializedType | (() => InitializedType | null);
+
+  /** @remarks Sets a default `placeholder` of the infinity glyph, and a `placeholder-fa-solid` class */
+  protected override _toInput(config: NumberField.ToInputConfig<InitializedType, Options["choices"]>): HTMLElement;
+
+  #ExtendedNumberField: true;
+}
+
+declare namespace ExtendedNumberField {
+  interface Options extends NumberField.Options {
+    /**
+     * The infinite value added to the field's permitted numbers, represented as `null` in source data.
+     * The option is inferred if there is exactly one of `min` or `max` defined but must otherwise be
+     * explicitly provided.
+     * @remarks The run time permits only `Infinity` and `-Infinity`. TypeScript has no literal type for
+     * either value, so this is `number`.
+     */
+    extension?: number | undefined;
+  }
+
+  /** The type of the default options for the {@linkcode ExtendedNumberField} class. */
+  type DefaultOptions = SimpleMerge<
+    NumberField.DefaultOptions,
+    {
+      nullable: true;
+      extension: undefined;
+    }
+  >;
+
+  /**
+   * A helper type for the given options type merged into the default options of the ExtendedNumberField class.
+   * @template Options - the options that override the default options
+   */
+  type MergedOptions<Options extends ExtendedNumberField.Options> = SimpleMerge<DefaultOptions, Options>;
+
+  /**
+   * A shorthand for the assignment type of an ExtendedNumberField class.
+   * @template Options - the options that override the default options
+   *
+   * @deprecated AssignmentType is being deprecated. See {@linkcode SchemaField.AssignmentData}
+   * for more details.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
+  type AssignmentType<Options extends ExtendedNumberField.Options> = DataField.DerivedAssignmentType<
+    number,
+    MergedOptions<Options>
+  >;
+
+  /**
+   * A shorthand for the initialized type of an ExtendedNumberField class.
+   * @template Options - the options that override the default options
+   * @remarks `null` is excluded, because {@link ExtendedNumberField.initialize | `initialize`} returns
+   * the `extension` value in its place.
+   */
+  type InitializedType<Options extends ExtendedNumberField.Options> = Exclude<
+    DataField.DerivedInitializedType<number, MergedOptions<Options>>,
+    null
+  >;
+}
+
+/**
  * A subclass of {@linkcode DataField} which deals with string-typed data.
  * @template Options         - the options of the StringField instance
  * @template AssignmentType  - the type of the allowed assignment values of the StringField
@@ -3714,6 +3831,13 @@ declare namespace DocumentUUIDField {
 
     /** Does this field allow relative document UUIDs? */
     relative?: boolean | undefined;
+
+    /**
+     * If the `relative` option is true, then absolute UUIDs are converted to relative UUIDs relative
+     * to the nearest Document the field is in when cleaning
+     * @defaultValue `false`
+     */
+    relativize?: boolean | undefined;
   };
 
   type DefaultOptions = SimpleMerge<
@@ -3726,6 +3850,7 @@ declare namespace DocumentUUIDField {
       type: undefined;
       embedded: undefined;
       relative: false;
+      relativize: false;
     }
   >;
 
@@ -4031,6 +4156,14 @@ declare class FilePathField<
   override initial: DataField.Options.InitialType<PersistedType>;
 
   protected static override get _defaults(): FilePathField.Options;
+
+  /**
+   * Get the file extension which a file of a given MIME type may have in this field.
+   * @param mimeType - The requested MIME type
+   * @returns The allowed extension
+   * @throws If this field does not allow files of the MIME type
+   */
+  getAllowedExtension(mimeType: string): string;
 
   /** @remarks `options` is unused in `FilePathField` */
   protected override _validateType(
@@ -6011,6 +6144,7 @@ export {
   EmbeddedCollectionField,
   EmbeddedCollectionDeltaField,
   EmbeddedDocumentField,
+  ExtendedNumberField,
   FilePathField,
   ForeignDocumentField,
   GridOffsetField,

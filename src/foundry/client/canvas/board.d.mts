@@ -166,13 +166,6 @@ declare class Canvas extends _InternalCanvas {
   initializing: Promise<void> | null;
 
   /**
-   * Options which configure how the active Scene is viewed (initial level, controlled tokens, transition).
-   * @defaultValue `{}`
-   * @internal
-   */
-  _viewOptions: Canvas.SceneViewOptions;
-
-  /**
    * The singleton PIXI.Application instance rendered on the Canvas.
    * @defaultValue `undefined`
    */
@@ -452,11 +445,13 @@ declare class Canvas extends _InternalCanvas {
 
   /**
    * Draw the game canvas.
-   * @param scene - A specific Scene document to render on the Canvas
+   * @param scene       - A specific Scene document to render on the Canvas
+   * @param viewOptions - The view options
    * @returns A Promise which resolves once the Canvas is fully drawn
+   * @remarks v14.371 added the `viewOptions` parameter.
    * @privateRemarks Foundry calls this with `null` in `Scene#_onDelete` and `Scene#_onActivate`
    */
-  draw(scene?: Scene.Implementation | null): Promise<this>;
+  draw(scene?: Scene.Implementation | null, viewOptions?: Canvas.SceneViewOptions): Promise<this>;
 
   /**
    * When re-drawing the canvas, first tear down or discontinue some existing processes
@@ -802,8 +797,33 @@ declare namespace Canvas {
     /** The ID of the Level to view */
     level: string;
 
+    /**
+     * The name of the canvas layer to activate
+     * @remarks Added in v14.370.
+     */
+    activeLayer: string;
+
+    /**
+     * The object ID of the placeable that is bound to the HUD, for example
+     * `"Token.0123456789abcdef"`
+     * @remarks Added in v14.370.
+     */
+    activeHUD: string;
+
     /** The IDs of initially controlled tokens */
     controlledTokens: string[];
+
+    /**
+     * The IDs of initially targeted tokens
+     * @remarks Added in v14.370.
+     */
+    targetedTokens: string[];
+
+    /**
+     * The ID of the token to pan to, or `null` if no token should be panned to
+     * @remarks Added in v14.370.
+     */
+    panToken: string | null;
 
     /** The transition animation to use when viewing the scene */
     transition: {

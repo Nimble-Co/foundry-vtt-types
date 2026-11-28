@@ -90,6 +90,14 @@ declare namespace ChatBubbles {
      * @defaultValue `false`
      */
     requireVisible: boolean;
+
+    /**
+     * The user broadcasting the message.
+     * @remarks Added in v14.371. {@linkcode ChatBubbles.say | ChatBubbles#say} cleans the message with
+     * the permissions of this User. {@linkcode ChatBubbles.broadcast | ChatBubbles#broadcast} always
+     * sets it to the current User.
+     */
+    user: User.Implementation;
   }>;
 
   interface Options extends _Options {}

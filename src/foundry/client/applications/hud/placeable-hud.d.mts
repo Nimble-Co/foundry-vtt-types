@@ -1,5 +1,6 @@
 import type { AnyObject, DeepPartial, Identity } from "#utils";
 import type ApplicationV2 from "../api/application.d.mts";
+import type HandlebarsApplicationMixin from "../api/handlebars-application.d.mts";
 import type FormDataExtended from "../ux/form-data-extended.d.mts";
 import type { PlaceableObject } from "#client/canvas/placeables/_module.d.mts";
 
@@ -46,6 +47,22 @@ declare class BasePlaceableHUD<
   protected override _prepareContext(
     options: DeepPartial<RenderOptions> & { isFirstRender: boolean },
   ): Promise<RenderContext>;
+
+  /**
+   * Capture the scroll positions of palettes.
+   * @param partId       - The id of the part being rendered
+   * @param newElement   - The new rendered HTML element for the part
+   * @param priorElement - The prior rendered HTML element for the part
+   * @param state        - A state object which is used to synchronize after replacement
+   * @remarks Added in v14.371. The HUD subclasses call it from their `_preSyncPartState`.
+   * @internal
+   */
+  _capturePaletteScrollPositions(
+    partId: string,
+    newElement: HTMLElement,
+    priorElement: HTMLElement,
+    state: HandlebarsApplicationMixin.PartState,
+  ): void;
 
   protected override _updatePosition(position: ApplicationV2.Position): ApplicationV2.Position;
 

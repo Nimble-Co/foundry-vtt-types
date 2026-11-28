@@ -24,17 +24,12 @@ declare class Coin extends DiceTerm {
    */
   static MODIFIERS: Coin.Modifiers;
 
-  override roll({
-    minimize,
-    maximize,
-    ...options
-  }?: InexactPartial<DiceTerm.EvaluationOptions>): Promise<DiceTerm.Result>;
+  // `roll` and `mapRandomFace` overrides were removed in v14.370; the base
+  // `DiceTerm` implementations now cover a coin.
 
   override getResultLabel(result: DiceTerm.Result): string;
 
   override getResultCSS(result: DiceTerm.Result): (string | null)[];
-
-  override mapRandomFace(randomUniform: number): number;
 
   /* -------------------------------------------- */
   /*  Term Modifiers                              */

@@ -1,6 +1,6 @@
 import type { AnyObject } from "#utils";
 import type { Canvas } from "#client/canvas/_module.d.mts";
-import type { VFXBasePathPoint, VFXComponentAnimation } from "./_types.d.mts";
+import type { VFXPosition, VFXComponentAnimation } from "./_types.d.mts";
 
 /**
  * Interpolate rotation in radians between two angles.
@@ -47,13 +47,13 @@ export function resolveEasing(functionName: string, easingParams?: unknown): (ti
  * @param auxiliary - An array of auxiliary numeric attributes to interpolate
  */
 export function generateHermiteSegment(
-  p0: VFXBasePathPoint,
+  p0: VFXPosition,
   m0: Canvas.Point,
-  p1: VFXBasePathPoint,
+  p1: VFXPosition,
   m1: Canvas.Point,
   numPoints: number,
   auxiliary?: string[],
-): VFXBasePathPoint[];
+): VFXPosition[];
 
 /**
  * Interpolate auxiliary attributes between two points.
@@ -62,9 +62,4 @@ export function generateHermiteSegment(
  * @param t         - Interpolation parameter
  * @param auxiliary - An array of auxiliary numeric attributes to interpolate
  */
-export function interpolateProperties(
-  p0: VFXBasePathPoint,
-  p1: VFXBasePathPoint,
-  t: number,
-  auxiliary?: string[],
-): AnyObject;
+export function interpolateProperties(p0: VFXPosition, p1: VFXPosition, t: number, auxiliary?: string[]): AnyObject;

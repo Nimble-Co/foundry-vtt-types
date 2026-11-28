@@ -1903,9 +1903,13 @@ declare class Scene extends BaseScene.Internal.ClientDocument {
 
   /**
    * Set this scene as the current view
+   * @param options - The view options
    * @remarks If `canvas.loading`, returns a `ui.notifications.warn`, thence the `| number` in the return type
+   *
+   * v14.370 added `activeLayer`, `activeHUD`, `targetedTokens` and `panToken` to
+   * {@linkcode Canvas.SceneViewOptions}.
    */
-  view(): Promise<this | number>;
+  view(options?: Canvas.SceneViewOptions): Promise<this | number>;
 
   /**
    * Unview the current Scene, clearing the game canvas.

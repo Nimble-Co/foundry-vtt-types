@@ -76,6 +76,13 @@ declare namespace KTX2Parser {
   type ParseOptions = InexactPartial<{
     /** A Khronos transcode target name. */
     transcodeTarget: string;
+
+    /**
+     * Transfer the input buffer to the worker, detaching it from the caller.
+     * @defaultValue `false`
+     * @remarks Added in v14.371 with the move of transcoding into a dedicated worker.
+     */
+    transfer: boolean;
   }>;
 
   /** @remarks Corresponds to Foundry's `KTX2Header` typedef. */
@@ -110,8 +117,33 @@ declare namespace KTX2Parser {
     /** The Khronos transcode target name. */
     name: string;
 
-    /** The Khronos transcode target enum value. */
-    target: number;
+    /**
+     * The Khronos transcode target enum value.
+     * @remarks Typed `number` before v14.371; the Foundry typedef now says `object`, because the value
+     * comes from the libktx WebAssembly module rather than from a plain enum.
+     */
+    target: object;
+  }
+
+  /**
+   * @remarks Corresponds to Foundry's `KTX2TranscodeResult` typedef. Added in v14.371, when
+   * transcoding moved to the `ktx2-transcoder` worker.
+   */
+  interface TranscodeResult {
+    /** The transcoded KTX2 GPU format identifier. */
+    gpuFormat: number;
+
+    /** The base level width. */
+    width: number;
+
+    /** The base level height. */
+    height: number;
+
+    /** Whether the texture uses premultiplied alpha. */
+    isPremultiplied: boolean;
+
+    /** The transferred compressed mip levels. */
+    levelBuffers: PIXI.CompressedLevelBuffer[];
   }
 }
 

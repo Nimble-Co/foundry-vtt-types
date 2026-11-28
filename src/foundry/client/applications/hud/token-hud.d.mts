@@ -36,6 +36,18 @@ declare class TokenHUD<
    */
   get actor(): Actor.Implementation | null;
 
+  /**
+   * @remarks Added in v14.371. Calls
+   * {@link foundry.applications.hud.BasePlaceableHUD._capturePaletteScrollPositions | `BasePlaceableHUD#_capturePaletteScrollPositions`}
+   * so that palette scroll positions survive a re-render.
+   */
+  protected override _preSyncPartState(
+    partId: string,
+    newElement: HTMLElement,
+    priorElement: HTMLElement,
+    state: HandlebarsApplicationMixin.PartState,
+  ): void;
+
   protected override _prepareContext(
     options: DeepPartial<RenderOptions> & { isFirstRender: boolean },
   ): Promise<RenderContext>;

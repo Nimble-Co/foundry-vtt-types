@@ -20,7 +20,10 @@ declare class Macros extends WorldCollection<"Macro"> {
 
   override get directory(): typeof ui.macros;
 
-  /** @remarks `Macros` override doesn't change the signature, only sets `data.author` to `game.user.id` if `clearOwnership` is `true` */
+  /**
+   * @remarks The `Macros` override does not change the signature. Since v14.371 it clears the `approver` field,
+   * because prior approval does not carry over, and keeps the original `author` when approval was required.
+   */
   override fromCompendium<Options extends WorldCollection.FromCompendiumOptions | undefined = undefined>(
     document: Macro.Implementation | Macro.Source,
     options?: Options,

@@ -13,6 +13,25 @@ declare class AttributeCapture {
    */
   attributeCapture(spec: NodeSpec | MarkSpec): DOMOutputSpec;
 
+  /**
+   * Whether a given URL uses an allowed scheme.
+   * @remarks Added in v14.371 with the ProseMirror attribute hardening.
+   * @internal
+   */
+  static _isAllowedURL(url: string | null): boolean;
+
+  /**
+   * Validate captured attributes against the list of allowed attributes and prevent attempts to
+   * preserve a managed attribute.
+   * @param preserved - The preserved attributes.
+   * @param managed   - Attributes managed by the node.
+   * @throws A `RangeError` if `preserved` is not a plain object, or if an attribute may not be
+   * preserved.
+   * @remarks Added in v14.371 with the ProseMirror attribute hardening.
+   * @internal
+   */
+  _validateCaptured(preserved: Record<string, string>, managed?: AttributeCapture.ManagedAttributesSpec): void;
+
   #AttributeCapture: true;
 }
 

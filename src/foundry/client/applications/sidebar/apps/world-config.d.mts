@@ -25,8 +25,6 @@ declare class WorldConfig<
 
   override get title(): string;
 
-  protected override _onChangeForm(formConfig: ApplicationV2.FormConfiguration, event: Event): void;
-
   protected override _prepareContext(
     options: DeepPartial<RenderOptions> & { isFirstRender: boolean },
   ): Promise<RenderContext>;

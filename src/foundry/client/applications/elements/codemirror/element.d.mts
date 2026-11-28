@@ -78,6 +78,20 @@ declare class HTMLCodeMirrorElement extends AbstractFormInputElement<string> {
   override scrollTo(x: number, y: number): void;
   override scrollTo(options?: ScrollToOptions): void;
 
+  /**
+   * Capture a scroll snapshot that can be restored with
+   * {@link HTMLCodeMirrorElement.restoreScrollSnapshot | `restoreScrollSnapshot`}.
+   * @remarks Added in v14.371. Returns `null` before the editor view exists.
+   */
+  captureScrollSnapshot(): HTMLCodeMirrorElement.ScrollSnapshot | null;
+
+  /**
+   * Restore a scroll snapshot that has been captured with
+   * {@link HTMLCodeMirrorElement.captureScrollSnapshot | `captureScrollSnapshot`}.
+   * @remarks Added in v14.371. Does nothing before the editor view exists.
+   */
+  restoreScrollSnapshot(snapshot: HTMLCodeMirrorElement.ScrollSnapshot): void;
+
   override connectedCallback(): void;
 
   protected override _buildElements(): HTMLElement[];
@@ -99,6 +113,13 @@ declare class HTMLCodeMirrorElement extends AbstractFormInputElement<string> {
 }
 
 declare namespace HTMLCodeMirrorElement {
+  /**
+   * An opaque CodeMirror scroll snapshot.
+   * @remarks Added in v14.371. The Foundry typedef is `Record<string, unknown>`; the run time value is
+   * a CodeMirror `StateEffect`.
+   */
+  type ScrollSnapshot = Record<string, unknown>;
+
   /** @internal */
   interface _Options {
     /** The initial editor contents. */

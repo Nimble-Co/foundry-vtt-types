@@ -1,4 +1,5 @@
 import type { DeepPartial, Identity } from "#utils";
+import type ApplicationV2 from "../api/application.d.mts";
 import type DocumentSheetV2 from "../api/document-sheet.d.mts";
 import type HandlebarsApplicationMixin from "../api/handlebars-application.d.mts";
 import type { DataField } from "#common/data/fields.d.mts";
@@ -31,6 +32,23 @@ declare class UserConfig<
   get title(): string;
 
   protected override _prepareContext(options: DeepPartial<RenderOptions>): Promise<RenderContext>;
+
+  /**
+   * @remarks Added in v14.370 with the password controls of the User Configuration dialog.
+   */
+  protected override _onChangeForm(formConfig: ApplicationV2.FormConfiguration, event: Event): void;
+
+  /**
+   * @remarks Added in v14.370. Converts the password controls into the submit data: a wipe sets
+   * `password` to `""` and `options.diff` to `false`, an empty password is dropped, and a non-Gamemaster
+   * password change sets `options.currentPassword`.
+   */
+  protected override _processSubmitData(
+    event: SubmitEvent,
+    form: HTMLFormElement,
+    formData: foundry.applications.ux.FormDataExtended,
+    options?: unknown,
+  ): Promise<DocumentSheetV2.ProcessSubmitDataResult>;
 
   /**
    * @privateRemarks Prevents duck typing

@@ -298,9 +298,15 @@ declare class DialogV2<
 
   /**
    * The dialog query handler.
+   * @param config  - The query type and the configuration for the requested dialog
+   * @param context - The context in which the query was received
+   * @remarks v14.371 added the `context` parameter. The handler now cleans a string `config.content`
+   * with the permissions of `context.user`, and it puts a warning above the content of an `"input"`
+   * dialog when that User is not trusted.
    */
   static _handleQuery<T extends DialogV2.Type, const Options extends DialogV2.QueryConfig<T>>(
     config: DialogV2.HandleQueryConfig<T, Options>,
+    context: DialogV2.HandleQueryContext,
   ): Promise<DialogV2.QueryReturn<T, Options>>;
 }
 
@@ -474,15 +480,17 @@ declare namespace DialogV2 {
 
   interface ConfirmYesButton {
     action: "yes";
-    label: "Yes";
+    label: "COMMON.Yes";
     icon: "fa-solid fa-check";
     callback: () => true;
   }
 
+  /** @remarks v14.371 added `type: "button"`, so that the button does not submit the form. */
   interface ConfirmNoButton {
     action: "no";
-    label: "No";
+    label: "COMMON.No";
     icon: "fa-solid fa-xmark";
+    type: "button";
     default: true;
     callback: () => false;
   }
@@ -500,9 +508,10 @@ declare namespace DialogV2 {
         >
       : WaitReturn<{ buttons: [ConfirmYesButton, ConfirmNoButton] }>;
 
+  /** @remarks v14.371 changed the label from the literal `"Confirm"` to the key `"COMMON.Confirm"`. */
   interface PromptOkButton {
     action: "ok";
-    label: "Confirm";
+    label: "COMMON.Confirm";
     icon: "fa-solid fa-check";
     default: true;
   }
@@ -536,6 +545,21 @@ declare namespace DialogV2 {
   interface HandleQueryConfig<T extends DialogV2.Type, Options extends DialogV2.QueryConfig<T>> {
     type: T;
     config: Options;
+  }
+
+  /**
+   * @remarks Added in v14.371. Each query handler receives this context as its second parameter.
+   */
+  interface HandleQueryContext {
+    /**
+     * The User who sent the query.
+     */
+    user: User.Stored;
+
+    /**
+     * The timeout in milliseconds that the querying User set, if any.
+     */
+    timeout?: number | undefined;
   }
 
   type QueryReturn<T extends Type, Options extends QueryConfig<T, never>> =

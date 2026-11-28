@@ -9,7 +9,7 @@ import type {
   NullishCoalesce,
   NullishProps,
 } from "#utils";
-import type { Document, EmbeddedCollection } from "#common/abstract/_module.mjs";
+import type { DatabaseBackend, Document, EmbeddedCollection } from "#common/abstract/_module.mjs";
 import type { Application, FormApplication } from "#client/appv1/api/_module.d.mts";
 import type { ApplicationV2, DocumentSheetV2 } from "#client/applications/api/_module.d.mts";
 import type { TextEditor } from "#client/applications/ux/_module.d.mts";
@@ -484,6 +484,42 @@ declare class InternalClientDocument<DocumentName extends Document.Type> {
   static createDialog(data: never, createOptions: never, options?: never, renderOptions?: never): Promise<unknown>;
 
   /**
+   * Create Documents from data, replacing any whose `_id` already exists in the destination collection.
+   * @param data      - Creation data, where a provided `_id` is kept (default: `[]`)
+   * @param operation - Parameters of the database operations (default: `{}`)
+   * @returns The created and the replaced Documents
+   *
+   * @example Import compendium Actors into the World, keeping the folder and ownership of any which already exist
+   * ```js
+   * const pack = game.packs.get("world.heroes");
+   * const actors = await pack.getDocuments();
+   * const data = actors.map(actor => game.actors.fromCompendium(actor, {keepId: true}));
+   * const {created, replaced} = await Actor.implementation.createOrReplaceDocuments(data, {
+   *   preserve: ["folder", "ownership"]
+   * });
+   * ```
+   *
+   * @example Create or replace embedded Items within a parent Actor
+   * ```js
+   * const actor = game.actors.getName("Tim");
+   * const data = [{_id: "swordItem0000000", name: "Sword", type: "weapon"}];
+   * const {created, replaced} = await Item.implementation.createOrReplaceDocuments(data, {parent: actor});
+   * ```
+   *
+   * @privateRemarks `this` is typed, in place of a `never` base and 35 per-document overrides, because
+   * a static method cannot read the class type parameter. `data` follows the Foundry source, which
+   * documents it as `object[]`. A tighter per-document create-data type is a possible later improvement.
+   */
+  static createOrReplaceDocuments<ThisType extends Document.Internal.Constructor>(
+    this: ThisType,
+    data?: readonly AnyObject[],
+    operation?: ClientDocument.CreateOrReplaceDocumentsOperation,
+  ): Promise<{
+    created: Document.StoredForName<Document.NameFor<ThisType>>[];
+    replaced: Document.StoredForName<Document.NameFor<ThisType>>[];
+  }>;
+
+  /**
    * Present a Dialog form to confirm deletion of this Document.
    * @param options   - Additional options passed to {@linkcode DialogV2.confirm} (default: `{}`)
    * @param operation - Document deletion options. (default: `{}`)
@@ -584,8 +620,15 @@ declare class InternalClientDocument<DocumentName extends Document.Type> {
   /**
    * Specific callback actions to take when the embedded HTML for this document has been added to the DOM.
    * @param element - The embedded document HTML
+   * @param options - Additional options
+   * @remarks v14.371 added the `options` parameter. The options are forwarded to
+   * {@linkcode foundry.abstract.TypeDataModel.onEmbed | TypeDataModel#onEmbed}, if the `system` field holds one.
    */
-  onEmbed(element: foundry.applications.elements.HTMLDocumentEmbedElement): void;
+  // options: not null (parameter default only)
+  onEmbed(
+    element: foundry.applications.elements.HTMLDocumentEmbedElement,
+    options?: ClientDocument.OnEmbedOptions,
+  ): void;
 
   /**
    * A method that can be overridden by subclasses to customize embedded HTML generation.
@@ -681,6 +724,34 @@ declare global {
       | null;
 
     type LifeCycleEventName = "preCreate" | "onCreate" | "preUpdate" | "onUpdate" | "preDelete" | "onDelete";
+
+    /**
+     * The `operation` of
+     * {@link ClientDocumentMixin.AnyMixed.createOrReplaceDocuments | `ClientDocument.createOrReplaceDocuments`}.
+     *
+     * @remarks The Foundry source types this as `Partial<Omit<DatabaseCreateOperation, "data">>` with
+     * the extra `preserve` key. `keepId` is always forced to `true` by the method, so it is omitted here.
+     */
+    interface CreateOrReplaceDocumentsOperation extends InexactPartial<
+      Omit<DatabaseBackend.CreateOperation<object, Document.Any | null>, "action" | "data" | "keepId">
+    > {
+      /**
+       * Top-level fields that replaced Documents keep from their existing values
+       * @defaultValue `[]`
+       */
+      preserve?: string[] | undefined;
+    }
+
+    /**
+     * The options of {@link ClientDocumentMixin.AnyMixed.onEmbed | `ClientDocument#onEmbed`}.
+     * @remarks Added in v14.371.
+     */
+    interface OnEmbedOptions {
+      /**
+       * The abort signal used to manage event listener lifecycle.
+       */
+      signal?: AbortSignal | undefined;
+    }
 
     // Note(LukeAbby): If the property could be omitted it is. This is the safest option because in indeterminate cases access would be unsafe.
     // In the future the indeterminate case could turn the property optional but that isn't done today because that's annoying to do for little benefit.

@@ -40,6 +40,16 @@ declare namespace Sound {
     readonly STOPPED: 7 & STATES;
   }
 
+  /**
+   * The configuration of a sound effect node.
+   * @remarks Added in v14.368 for {@link Sound.createEffect | `Sound.createEffect`}. `type` names a key
+   * of {@linkcode CONFIG.soundEffects}; an unregistered type produces no effect.
+   */
+  interface EffectConfig {
+    type?: string | undefined;
+    intensity?: number | undefined;
+  }
+
   /** @internal */
   type _LoadOptions = InexactPartial<{
     /**
@@ -569,6 +579,18 @@ declare class Sound extends EventEmitterMixin() {
   /**
    * @deprecated "`AudioContainer.LOAD_STATES` is deprecated in favor of {@linkcode Sound.STATES}" (since v12, until v14)
    */
+
+  /**
+   * Create a sound effect node from an effect configuration, if its type is registered in
+   * {@linkcode CONFIG.soundEffects}.
+   * @param context - The audio context for the effect
+   * @param config  - The effect configuration
+   * @returns The created effect, if the type is registered
+   * @remarks Added in v14.368 with the programmatic
+   * {@linkcode foundry.canvas.sources.PointSoundSource | PointSoundSource} support.
+   */
+  static createEffect(context: AudioContext, config?: Sound.EffectConfig): AudioNode | undefined;
+
   static get LOAD_STATES(): Sound.States;
 
   /**

@@ -11,6 +11,7 @@ import type {
 } from "#utils";
 import type EventEmitterMixin from "#common/utils/event-emitter.d.mts";
 import type ContextMenu from "../ux/context-menu.d.mts";
+import type { HTMLProseMirrorElement } from "../elements/_module.d.mts";
 
 // TODO: Investigate use of DeepPartial vs Partial vs InexactPartial
 
@@ -917,6 +918,17 @@ declare class ApplicationV2<
    * Attach event listeners to the Application frame.
    */
   protected _attachFrameListeners(): void;
+
+  /**
+   * Configure plugins for the ProseMirror instance.
+   * @param event - The plugin configuration event.
+   * @remarks Added in v14.370. {@link ApplicationV2._attachFrameListeners | `_attachFrameListeners`}
+   * binds this to the `"plugins"` event of the Application element, so an override reaches every
+   * ProseMirror editor in the Application. Mutate
+   * {@link foundry.applications.elements.HTMLProseMirrorElement.PluginsEvent.plugins | `event.plugins`}
+   * in place.
+   */
+  protected _onConfigurePlugins(event: HTMLProseMirrorElement.PluginsEvent): void;
 
   /**
    * Handle click events on a tab within the Application.

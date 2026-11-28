@@ -322,6 +322,27 @@ declare class CompendiumCollection<
   duplicateCompendium({ label }?: CompendiumCollection.DuplicateCompendiumOptions): Promise<this>;
 
   /**
+   * Prompt the user for options when duplicating a compendium pack.
+   * @param options - Dialog options.
+   * @remarks Added in v14.371. The options are merged into a {@linkcode DialogV2.confirm} config.
+   * Resolves to `undefined` if the dialog is dismissed or no label is given.
+   */
+  duplicateCompendiumDialog(options?: DialogV2.ConfirmConfig): Promise<this | undefined>;
+
+  /**
+   * Prompt the user for options when unlocking a compendium.
+   * @param options - Dialog options.
+   * @remarks Added in v14.371. Locks at once, without a dialog, when the pack is unlocked. Otherwise
+   * the options are merged into a {@linkcode DialogV2.wait} config, and the `"duplicate"` choice
+   * forwards them to
+   * {@link CompendiumCollection.duplicateCompendiumDialog | `duplicateCompendiumDialog`}.
+   *
+   * Resolves to `undefined` if the dialog is cancelled or dismissed. A `world` pack, and a `module`
+   * pack with neither a download nor a manifest, skip the confirmation and unlock directly.
+   */
+  toggleLockDialog(options?: CompendiumCollection.ToggleLockDialogOptions): Promise<this | undefined>;
+
+  /**
    * Migrate a compendium pack.
    * This operation re-saves all documents within the compendium pack to disk, applying the current data model.
    * If the document type has system data, the latest system data template will also be applied to all documents.
@@ -684,6 +705,16 @@ declare namespace CompendiumCollection {
   }>;
 
   interface MigrateOptions extends _MigrateOptions {}
+
+  /**
+   * The options of {@link CompendiumCollection.toggleLockDialog | `CompendiumCollection#toggleLockDialog`}.
+   * @remarks Added in v14.371. The method supplies its own `buttons`, and the passed options are merged
+   * over that configuration, so `buttons` is optional here. The same options then reach
+   * {@link CompendiumCollection.duplicateCompendiumDialog | `duplicateCompendiumDialog`} for the
+   * `"duplicate"` choice.
+   */
+  interface ToggleLockDialogOptions
+    extends Omit<DialogV2.WaitOptions, "buttons">, InexactPartial<Pick<DialogV2.WaitOptions, "buttons">> {}
 
   // Note(LukeAbby): One neat possibility for this type would be making something like `type: "foo"`,
   // `type__ne: "foo"`, and `type__in: ["foo", "bar"]` all narrow `system`.

@@ -12,4 +12,11 @@ export default class HTMLDocumentEmbedElement extends HTMLElement {
    * Invoke the Document#onEmbed callback when it is added to the DOM.
    */
   connectedCallback(): void;
+
+  /**
+   * @remarks Added in v14.371. Aborts the signal that
+   * {@link HTMLDocumentEmbedElement.connectedCallback | `connectedCallback`} passed to
+   * {@linkcode foundry.abstract.Document.onEmbed | Document#onEmbed}.
+   */
+  disconnectedCallback(): void;
 }

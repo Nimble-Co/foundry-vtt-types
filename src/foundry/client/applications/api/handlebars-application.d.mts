@@ -143,8 +143,36 @@ declare namespace HandlebarsApplicationMixin {
   type BaseClass = ApplicationV2.Internal.Constructor;
   type Mix<BaseClass extends HandlebarsApplicationMixin.BaseClass> = Mixin<typeof HandlebarsApplication, BaseClass>;
 
+  /**
+   * A scroll snapshot that an element returned from its own `captureScrollSnapshot` method, for example
+   * {@link foundry.applications.elements.HTMLCodeMirrorElement.captureScrollSnapshot | `HTMLCodeMirrorElement#captureScrollSnapshot`}.
+   * The mixin only stores the value; the element reads it again in `restoreScrollSnapshot`.
+   * @remarks Added in v14.371.
+   */
+  type ScrollSnapshot = Record<string, unknown>;
+
+  /**
+   * @remarks v14.371 added {@linkcode PartState.scrollSnapshots | scrollSnapshots}. An element that
+   * implements `captureScrollSnapshot` goes there in place of `scrollPositions`.
+   */
   interface PartState {
-    scrollPositions: Array<[el1: HTMLElement, scrollTop: number, scrollLeft: number]>;
+    /**
+     * @remarks The first element of each entry is the `scrollable` CSS selector of the part, not an
+     * element. The empty string means the part element itself.
+     */
+    scrollPositions: Array<[selector: string, scrollTop: number, scrollLeft: number]>;
+
+    /**
+     * @remarks Added in v14.371.
+     */
+    scrollSnapshots: Array<[selector: string, snapshot: ScrollSnapshot]>;
+
+    /**
+     * @remarks Keyed by the `data-sync` attribute of each `<details>` element of the part, with the
+     * `open` state as the value.
+     */
+    details: Record<string, boolean>;
+
     focus?: string | undefined;
   }
 

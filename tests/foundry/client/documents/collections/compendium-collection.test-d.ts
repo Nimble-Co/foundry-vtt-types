@@ -151,6 +151,21 @@ describe("CompendiumCollection Tests", async () => {
     expectTypeOf(actorPack.migrate()).toEqualTypeOf<Promise<typeof actorPack>>();
     expectTypeOf(actorPack.migrate({ notify: false })).toEqualTypeOf<Promise<typeof actorPack>>();
     expectTypeOf(actorPack.migrate({ notify: undefined })).toEqualTypeOf<Promise<typeof actorPack>>();
+
+    // Both dialogs were added in v14.371. Each one supplies its own buttons, so a caller does not
+    // have to give them, but may.
+    expectTypeOf(actorPack.toggleLockDialog()).toEqualTypeOf<Promise<typeof actorPack | undefined>>();
+    expectTypeOf(actorPack.toggleLockDialog({ rejectClose: true })).toEqualTypeOf<
+      Promise<typeof actorPack | undefined>
+    >();
+    expectTypeOf(
+      actorPack.toggleLockDialog({ buttons: [{ action: "unlock", label: "COMPENDIUM.ToggleLocked.Unlock" }] }),
+    ).toEqualTypeOf<Promise<typeof actorPack | undefined>>();
+
+    expectTypeOf(actorPack.duplicateCompendiumDialog()).toEqualTypeOf<Promise<typeof actorPack | undefined>>();
+    expectTypeOf(actorPack.duplicateCompendiumDialog({ rejectClose: true })).toEqualTypeOf<
+      Promise<typeof actorPack | undefined>
+    >();
   });
 
   test("Regression tests", () => {

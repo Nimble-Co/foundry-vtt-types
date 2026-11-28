@@ -1,5 +1,13 @@
 import type { Socket } from "socket.io-client";
-import type { ValueOf, FixedInstanceType, InitializationHook, InitializedOn, EmptyObject, GetKey } from "#utils";
+import type {
+  ValueOf,
+  FixedInstanceType,
+  InitializationHook,
+  InitializedOn,
+  EmptyObject,
+  GetKey,
+  DeepPartial,
+} from "#utils";
 import type BasePackage from "#common/packages/base-package.d.mts";
 import type { Document } from "#common/abstract/_module.d.mts";
 import type { Canvas } from "#client/canvas/_module.d.mts";
@@ -493,6 +501,17 @@ declare class InternalGame<RunEvents extends InitializationHook> {
    * Log out of the game session by returning to the Join screen
    */
   logOut(): void;
+
+  /**
+   * Configure the user interface.
+   * @remarks Applies the UI configuration to the document root. Reads the `prefers-color-scheme` media
+   * query for an unset `colorScheme`. {@link Game.scaleFonts | `scaleFonts`} is the deprecated path to
+   * the `fontScale` part of it.
+   *
+   * Every member has a run time default, so an empty object, or no argument at all, resets the
+   * interface to those defaults rather than leaving it unchanged.
+   */
+  configureUI(config?: DeepPartial<foundry.applications.settings.menus.UIConfig.GameUIConfiguration>): void;
 
   /**
    * Scale the base font size according to the user's settings.

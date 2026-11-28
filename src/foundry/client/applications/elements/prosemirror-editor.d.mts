@@ -130,8 +130,22 @@ declare namespace HTMLProseMirrorElement {
    * Use {@linkcode HTMLProseMirrorElement.Config} instead. This alias will be removed in v15.
    */
   type ProseMirrorInputConfig = Config;
-}
 
-// ProseMirrorPluginEvent is never exported or otherwise available publicly, so it has not been typed.
+  /**
+   * The `"plugins"` event that the element dispatches while it configures its plugins.
+   *
+   * @remarks The `ProseMirrorPluginsEvent` class is not exported, so this models its shape only. It
+   * is the parameter of
+   * {@link foundry.applications.api.ApplicationV2._onConfigurePlugins | `ApplicationV2#_onConfigurePlugins`},
+   * which v14.370 added, so the shape became publicly reachable.
+   *
+   * The event is created with `{bubbles: true, cancelable: true}` and its `detail` is the same object
+   * as {@linkcode PluginsEvent.plugins | plugins}, so a listener mutates that record in place.
+   */
+  interface PluginsEvent extends CustomEvent<Record<string, Plugin>> {
+    /** The currently configured plugins. */
+    readonly plugins: Record<string, Plugin>;
+  }
+}
 
 export default HTMLProseMirrorElement;

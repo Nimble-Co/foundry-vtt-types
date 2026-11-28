@@ -47,7 +47,15 @@ declare class TerrainData<Schema extends TerrainData.Schema = TerrainData.Schema
 }
 
 declare namespace TerrainData {
-  interface Schema extends DataSchema {}
+  interface Schema extends DataSchema {
+    /**
+     * The difficulty of the terrain
+     * @defaultValue `1`
+     * @remarks A source value of `null` initializes as `Infinity`. The `extension` option is inferred
+     * from the finite `min`, so the run time does not declare it.
+     */
+    difficulty: foundry.data.fields.ExtendedNumberField<{ required: true; min: 0; initial: 1 }>;
+  }
 }
 
 export { BaseTerrainData, TerrainData };

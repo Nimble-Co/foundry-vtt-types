@@ -88,6 +88,29 @@ declare abstract class DiceTerm extends RollTerm {
   get faces(): number | undefined;
   set faces(value: number);
 
+  /**
+   * The minimum possible value (integer) on any face of the die with positive faces.
+   * @defaultValue `1`
+   * @remarks Added in v14.370. The constructor throws if the value is not an integer.
+   */
+  minValue: number;
+
+  /**
+   * The minimum result that can be rolled on the die. If the faces are `0`, the minimum result is `0`.
+   * If the faces are positive and integer, the minimum result is equal to
+   * {@link DiceTerm.minValue | `minValue`}.
+   * @remarks Added in v14.370.
+   */
+  get minResult(): number;
+
+  /**
+   * The maximum result that can be rolled on the die. If the faces are `0`, the maximum result is `0`.
+   * If the faces are positive and integer, the maximum result is {@link DiceTerm.minValue | `minValue`}
+   * plus {@link DiceTerm.faces | `faces`} minus `1`.
+   * @remarks Added in v14.370.
+   */
+  get maxResult(): number;
+
   /** The number of faces on the die, or a Roll instance that will be evaluated to a number. */
   _faces: number | Roll;
 
@@ -298,6 +321,13 @@ declare namespace DiceTerm {
      * @defaultValue `6`
      */
     faces: number;
+
+    /**
+     * The minimum possible value (integer) on any face of the die with positive faces.
+     * @defaultValue `1`
+     * @remarks Added in v14.370. Must be an integer, or the constructor throws.
+     */
+    minValue: number;
 
     /**
      * @defaultValue `undefined`

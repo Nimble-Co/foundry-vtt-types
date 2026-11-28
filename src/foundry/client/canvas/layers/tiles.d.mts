@@ -59,8 +59,6 @@ declare class TilesLayer extends ShapeLayerPlaceablesLayer<"Tile"> {
 
   protected override _createDragPreviewData(event: Canvas.Event.Pointer): AnyObject;
 
-  protected override _createDragShapeData(event: Canvas.Event.Pointer): AnyObject;
-
   protected override _updateDragPreview(event: Canvas.Event.Pointer): void;
 
   protected override _updateMouseWheelPreview(): void;

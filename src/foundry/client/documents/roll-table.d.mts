@@ -1292,7 +1292,14 @@ declare class RollTable extends BaseRollTable.Internal.ClientDocument {
    */
   protected _onClickEmbedAction(event: PointerEvent, action: string): Promise<void>;
 
-  override onEmbed(element: foundry.applications.elements.HTMLDocumentEmbedElement): void;
+  /**
+   * @remarks Since v14.371 this uses the `signal` of the passed options to bind its listeners, so that they
+   * are removed with the embed.
+   */
+  override onEmbed(
+    element: foundry.applications.elements.HTMLDocumentEmbedElement,
+    options?: ClientDocument.OnEmbedOptions,
+  ): void;
 
   protected override _onCreateDescendantDocuments(...args: RollTable.OnCreateDescendantDocumentsArgs): void;
 

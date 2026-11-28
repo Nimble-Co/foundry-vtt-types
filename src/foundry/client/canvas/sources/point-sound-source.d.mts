@@ -19,6 +19,14 @@ declare class PointSoundSource<
    */
   static override defaultData: PointSoundSource.SourceData;
 
+  /**
+   * The Sound instance which this source drives.
+   * @defaultValue `null`
+   * @remarks Added in v14.368. Acquired lazily by
+   * {@link PointSoundSource.sync | `sync`}, so it stays `null` until playback is first required.
+   */
+  sound: foundry.audio.Sound | null;
+
   /** @privateRemarks Fake override to remove `number[]` */
   override shape: SourceShape | undefined;
 
@@ -29,6 +37,40 @@ declare class PointSoundSource<
   ): PointSoundSource.Initialized<SourceData, SourceShape>;
 
   override get effectsCollection(): Collection<this>;
+
+  /**
+   * Update the set of effects which are applied to the managed Sound.
+   * @remarks Added in v14.368. Falls back to the base effect when a muffled one is not configured.
+   * Throws if {@link PointSoundSource.sound | `sound`} is `null`.
+   */
+  // options: not null (destructured)
+  applyEffects(options?: PointSoundSource.ApplyEffectsOptions): void;
+
+  /** @remarks Added in v14.368. Releases the managed Sound after the `super` call. */
+  protected override _destroy(): void;
+
+  /**
+   * @remarks Added in v14.368. Releases a Sound which no longer matches the configured audio path, so
+   * that a new one is acquired on the next {@link PointSoundSource.sync | `sync`}.
+   */
+  protected override _initialize(data: Partial<SourceData>): void;
+
+  /**
+   * Discard prepared effect nodes so that they are rebuilt from current source data.
+   * @remarks Added in v14.368.
+   */
+  resetEffects(): void;
+
+  /**
+   * Toggle playback of the Sound driven by this source, adjusting its volume and effects.
+   * @param isAudible - Should the sound be playing?
+   * @param volume    - The target playback volume
+   * @returns A promise which resolves once playback is synchronized
+   * @remarks Added in v14.368. Was on
+   * {@linkcode foundry.canvas.placeables.AmbientSound | AmbientSound} before then.
+   */
+  // options: not null (destructured)
+  sync(isAudible: boolean, volume: number, options?: PointSoundSource.SyncOptions): Promise<void>;
 
   override _getPolygonConfiguration(): PointSoundSource.PolygonConfig;
 
@@ -79,7 +121,66 @@ declare namespace PointSoundSource {
 
   interface GetVolumeMultiplierOptions extends _GetVolumeMultiplierOptions {}
 
-  interface SourceData extends PointEffectSourceMixin.MixedSourceData {}
+  /** @internal */
+  type _ApplyEffectsOptions = InexactPartial<{
+    /**
+     * Is the sound currently muffled?
+     * @defaultValue `false`
+     */
+    muffled: boolean;
+  }>;
+
+  interface ApplyEffectsOptions extends _ApplyEffectsOptions {}
+
+  /** @internal */
+  type _SyncOptions = InexactPartial<{
+    /**
+     * Duration of volume transitions in milliseconds
+     * @defaultValue `250`
+     */
+    fade: number;
+
+    /**
+     * Is the sound currently muffled?
+     * @defaultValue `false`
+     */
+    muffled: boolean;
+  }>;
+
+  interface SyncOptions extends _SyncOptions {}
+
+  interface SourceData extends PointEffectSourceMixin.MixedSourceData {
+    /**
+     * The audio path which this source plays.
+     * @defaultValue `null`
+     * @remarks Added in v14.368.
+     */
+    path: string | null;
+
+    /**
+     * The volume at which the sound plays.
+     * @defaultValue `1`
+     * @remarks Added in v14.368.
+     */
+    volume: number;
+
+    /**
+     * Is the volume eased by distance from the listener?
+     * @defaultValue `true`
+     * @remarks Added in v14.368.
+     */
+    easing: boolean;
+
+    /**
+     * The effect configurations which this source applies to its Sound.
+     * @defaultValue `{base: {}, muffled: {}}`
+     * @remarks Added in v14.368.
+     */
+    effects: {
+      base: foundry.audio.Sound.EffectConfig;
+      muffled: foundry.audio.Sound.EffectConfig;
+    };
+  }
 
   interface PolygonConfig extends RequiredProps<PointEffectSourceMixin.PolygonConfig, "useThreshold"> {}
 

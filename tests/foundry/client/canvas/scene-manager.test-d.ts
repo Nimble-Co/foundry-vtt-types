@@ -12,8 +12,11 @@ expectTypeOf(
 expectTypeOf(mySM["_onInit"]()).toEqualTypeOf<Promise<void>>();
 
 declare const someLevel: Level.Implementation;
-expectTypeOf(mySM["_loadTextures"]({}, [], someLevel)).toBeVoid();
-expectTypeOf(mySM["_loadTextures"]({ foo: "path/to/texture.webp" }, ["path/to/other.webp"], someLevel)).toBeVoid();
+// v14.371 made this method async.
+expectTypeOf(mySM["_loadTextures"]({}, [], someLevel)).toEqualTypeOf<Promise<void>>();
+expectTypeOf(mySM["_loadTextures"]({ foo: "path/to/texture.webp" }, ["path/to/other.webp"], someLevel)).toEqualTypeOf<
+  Promise<void>
+>();
 
 // @ts-expect-error `_loadTextures` is protected.
 mySM._loadTextures({}, [], someLevel);

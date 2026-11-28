@@ -1,5 +1,5 @@
 import type VFXPath from "../vfx-path.d.mts";
-import type { VFXBasePathPoint } from "../_types.d.mts";
+import type { VFXPosition } from "../_types.d.mts";
 
 /**
  * Generate an arcing path between provided control points using cubic hermite splines.
@@ -7,7 +7,7 @@ import type { VFXBasePathPoint } from "../_types.d.mts";
  * @param params    - Spline interpolation parameters (default: `{}`)
  * @returns A generated arc path
  */
-export default function arcPath(waypoints: VFXBasePathPoint[], params?: object): VFXPath;
+export default function arcPath(waypoints: VFXPosition[], params?: object): VFXPath;
 
 /**
  * Generate cubic hermite spline points for a pair of control points.
@@ -17,8 +17,8 @@ export default function arcPath(waypoints: VFXBasePathPoint[], params?: object):
  * @returns Array of path points
  */
 export function generateArcPoints(
-  origin: VFXBasePathPoint,
-  destination: VFXBasePathPoint,
+  origin: VFXPosition,
+  destination: VFXPosition,
   options?: {
     /** Number of points to generate (default: half of distance in pixels) */
     numPoints?: number | undefined;
@@ -50,4 +50,4 @@ export function generateArcPoints(
     /** An array of auxiliary parameter names */
     auxiliary?: string[] | undefined;
   },
-): VFXBasePathPoint[];
+): VFXPosition[];

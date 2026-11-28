@@ -1,4 +1,5 @@
 import type {
+  AnyMutableObject,
   Coalesce,
   DeepPartial,
   FixedInstanceType,
@@ -463,6 +464,16 @@ declare class Token extends PlaceableObject<TokenDocument.Implementation> {
    * This function is called when the Token is drawn for the first time.
    * @returns An instance of {@linkcode CONFIG.Token.rulerClass}, or `null` if none is configured.
    */
+
+  /**
+   * Create a {@linkcode PrimarySpriteMesh} for this Token using a specified class, shader, and options
+   * specified by the {@linkcode Hooks.StaticCallbacks.createTokenMesh | createTokenMesh} hook. Called
+   * when the Token is first drawn or as the temporary target of a texture transition.
+   * @remarks Added in v14.370. Falls back to a plain {@linkcode PrimarySpriteMesh} and reports through
+   * {@linkcode Hooks.onError} if the hook supplies a class that is not of the required subclass.
+   */
+  protected _createMesh(): PrimarySpriteMesh;
+
   protected _initializeRuler(): BaseTokenRuler | null;
 
   /**
@@ -887,6 +898,12 @@ declare class Token extends PlaceableObject<TokenDocument.Implementation> {
    */
   protected _removeAllFilterEffects(): void;
 
+  /**
+   * @remarks Fake override, so that the Token options reach the public call. {@linkcode PlaceableObject.control}
+   * forwards them to {@linkcode Token._onControl | #_onControl}.
+   */
+  override control(options?: Token.ControlOptions): boolean;
+
   protected override _onControl(options: Token.ControlOptions): void;
 
   protected override _onRelease(options: HandleEmptyObject<Token.ReleaseOptions>): void;
@@ -916,6 +933,8 @@ declare class Token extends PlaceableObject<TokenDocument.Implementation> {
   protected override _propagateLeftClick(event: Canvas.Event.Pointer): boolean;
 
   protected override _onClickLeft2(event: Canvas.Event.Pointer): void;
+
+  protected override _onClickRight(event: Canvas.Event.Pointer): void;
 
   protected override _onClickRight2(event: Canvas.Event.Pointer): void;
 
@@ -1091,6 +1110,33 @@ declare namespace Token {
 
   interface GetMovementAdjustedPointOffsets extends _GetMovementAdjustedPointOffsets {}
 
+  /**
+   * The mesh configuration that {@link Token._createMesh | `Token#_createMesh`} passes to the
+   * {@linkcode Hooks.StaticCallbacks.createTokenMesh | createTokenMesh} hook for listeners to modify.
+   * @remarks Added in v14.370.
+   */
+  interface CreateMeshConfig {
+    /**
+     * The {@linkcode PrimarySpriteMesh} subclass to construct
+     * @defaultValue {@linkcode PrimarySpriteMesh}
+     */
+    meshClass: PrimarySpriteMesh.AnyConstructor;
+
+    /**
+     * The {@linkcode PrimaryBaseSamplerShader} subclass to render with
+     * @defaultValue {@linkcode PrimaryBaseSamplerShader}
+     */
+    shaderClass: typeof foundry.canvas.rendering.shaders.PrimaryBaseSamplerShader;
+
+    /**
+     * Additional options passed to the mesh class constructor
+     * @defaultValue `{}`
+     * @remarks Mutable, because a listener of the `createTokenMesh` hook can set one option on the
+     * record it receives, as well as replace the whole record.
+     */
+    meshOptions: AnyMutableObject;
+  }
+
   interface DrawOptions extends PlaceableObject.DrawOptions {}
 
   interface RefreshOptions extends PlaceableObject.RefreshOptions {}
@@ -1099,6 +1145,13 @@ declare namespace Token {
   type _ControlOptions = NullishProps<{
     /** @defaultValue `false` */
     pan: boolean;
+
+    /**
+     * Switch the view to the level the Token is located in.
+     * @defaultValue the value of `releaseOthers`
+     * @remarks Added in v14.371.
+     */
+    switchView: boolean;
   }>;
 
   interface ControlOptions extends _ControlOptions, PlaceableObject.ControlOptions {}

@@ -96,7 +96,8 @@ expectTypeOf(token.inCombat).toBeBoolean();
 expectTypeOf(token.combatant).toEqualTypeOf<Combatant.Stored>();
 expectTypeOf(token.isTargeted).toBeBoolean();
 expectTypeOf(token.isDragged).toBeBoolean();
-expectTypeOf(token.detectionModes).toEqualTypeOf<Record<string, { enabled: boolean; range: number | null }>>();
+// `range` is an ExtendedNumberField since 14.370: a source `null` initializes as `Infinity`
+expectTypeOf(token.detectionModes).toEqualTypeOf<Record<string, { enabled: boolean; range: number }>>();
 expectTypeOf(token.isVisible).toBeBoolean();
 
 // v14.367: `#testCulled` became `_testCulled`.
@@ -502,6 +503,13 @@ expectTypeOf(
 expectTypeOf(token["_onControl"]()).toBeVoid();
 expectTypeOf(token["_onControl"]({})).toBeVoid();
 expectTypeOf(token["_onControl"]({ releaseOthers: false })).toBeVoid();
+
+// `switchView` was added in v14.371. The public `control` call takes the Token options, not only the
+// `PlaceableObject` ones.
+expectTypeOf(token.control()).toBeBoolean();
+expectTypeOf(token.control({ switchView: false })).toBeBoolean();
+expectTypeOf(token.control({ releaseOthers: false, pan: true, switchView: true })).toBeBoolean();
+expectTypeOf(token["_onControl"]({ switchView: false })).toBeVoid();
 
 // @ts-expect-error _onRelease always gets passed a value
 expectTypeOf(token["_onRelease"]()).toBeVoid();

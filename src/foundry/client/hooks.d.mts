@@ -323,15 +323,20 @@ export interface AllHooks extends DynamicHooks {
   pauseGame: (paused: boolean, options: foundry.Game.TogglePauseOptions) => void;
 
   /**
-   * A hook event that fires when the World time has been updated.
-   * @param worldTime - The new canonical World time
-   * @param delta     - The time delta
+   * A hook event that fires when the official World time is changed.
+   * @param worldTime - The new world time, `game.time.worldTime`
+   * @param deltaTime - The relative change in the world time
    * @param options   - Options passed from the requesting client where the change was made
-   * @param userId    - The ID of the User who advanced the time
+   * @param userId    - The ID of the User who triggered the time change
    * @remarks This is called by {@linkcode Hooks.callAll}.
    * @see {@linkcode GameTime.onUpdateWorldTime | GameTime#onUpdateWorldTime}
    */
-  updateWorldTime: (worldTime: number, delta: number, options: ClientSettings.OnChangeOptions, userId: string) => void;
+  updateWorldTime: (
+    worldTime: number,
+    deltaTime: number,
+    options: ClientSettings.OnChangeOptions,
+    userId: string,
+  ) => void;
 
   /* CanvasLifecycle */
 
@@ -791,6 +796,21 @@ export interface AllHooks extends DynamicHooks {
   modifyTokenAttribute: (data: Actor.ModifyTokenAttributeData, updates: Record<string, number>) => boolean | void;
 
   /**
+   * A hook event that fires when the mesh of a Token is created, so that listeners may replace the mesh
+   * class, the shader class, or the mesh options.
+   *
+   * A custom shader is used only when the Token does not utilize a dynamic Token ring.
+   * Return `false` from this hook to prevent other listeners from also claiming the Token.
+   * To cooperate with other listeners, assign a subclass of the current class instead.
+   * @param token  - The Token whose mesh is being created
+   * @param config - The mesh configuration, which listeners may modify
+   * @returns Return `false` to claim the mesh and prevent further listeners
+   * @remarks This is called by {@linkcode Hooks.call}. Added in v14.370.
+   * @see {@link Token._createMesh | `Token#_createMesh`}
+   */
+  createTokenMesh: (token: Token.Implementation, config: Token.CreateMeshConfig) => boolean | void;
+
+  /**
    * A hook event that fires when a token is targeted or un-targeted.
    * @param user     - The User doing the targeting
    * @param token    - The targeted Token
@@ -937,6 +957,15 @@ export interface AllHooks extends DynamicHooks {
   lightingRefresh: (group: EffectsCanvasGroup.Implementation) => void;
 
   /**
+   * A hook event that fires when the SoundsLayer is refreshed, after ambient sound playback has been
+   * synchronized. This fires even when the Scene contains no sound sources.
+   * @param layer     - The {@linkcode foundry.canvas.layers.SoundsLayer | SoundsLayer} instance
+   * @param listeners - Positions of Tokens which are able to hear
+   * @remarks This is called by {@linkcode Hooks.callAll}. Added in v14.371.
+   */
+  soundsRefresh: (layer: layers.SoundsLayer.Any, listeners: Canvas.ElevatedPoint[]) => void;
+
+  /**
    * A hook event that fires when visibility is refreshed.
    * @param visibility - The {@linkcode CanvasVisibility} instance
    * @remarks This is called by {@linkcode Hooks.callAll}.
@@ -951,6 +980,16 @@ export interface AllHooks extends DynamicHooks {
    * @see {@linkcode EffectsCanvasGroup.Implementation.initializeLightSources | EffectsCanvasGroup#initializeLightSources}
    */
   initializeLightSources: (group: EffectsCanvasGroup.Implementation) => void;
+
+  /**
+   * A hook event that fires during sound source initialization.
+   * This hook can be used to add programmatic sound sources to the Scene.
+   * @param layer - The {@linkcode foundry.canvas.layers.SoundsLayer | SoundsLayer} where sound sources
+   *                are initialized
+   * @remarks This is called by {@linkcode Hooks.callAll}. Added in v14.368 with programmatic
+   * {@linkcode foundry.canvas.sources.PointSoundSource | PointSoundSource} support.
+   */
+  initializeSoundSources: (layer: layers.SoundsLayer.Any) => void;
 
   /**
    * A hook event that fires after priority light sources initialization.

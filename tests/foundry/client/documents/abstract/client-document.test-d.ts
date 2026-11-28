@@ -446,3 +446,22 @@ expectTypeOf(tempItem["_createFigureEmbed"](element, embedConfig, enrichmentOpti
 >();
 
 // omitting tests for deprecated _*EmbeddedDocuments methods
+
+// createOrReplaceDocuments (added in 14.371)
+declare const createOrReplaceData: { _id: string; name: string }[];
+declare const parentActor: Actor.Implementation;
+
+expectTypeOf(Actor.implementation.createOrReplaceDocuments()).toEqualTypeOf<
+  Promise<{ created: Actor.Stored[]; replaced: Actor.Stored[] }>
+>();
+expectTypeOf(Actor.implementation.createOrReplaceDocuments(createOrReplaceData)).toEqualTypeOf<
+  Promise<{ created: Actor.Stored[]; replaced: Actor.Stored[] }>
+>();
+expectTypeOf(
+  Actor.implementation.createOrReplaceDocuments(createOrReplaceData, { preserve: ["folder", "ownership"] }),
+).toEqualTypeOf<Promise<{ created: Actor.Stored[]; replaced: Actor.Stored[] }>>();
+
+// an embedded document takes its parent through the operation
+expectTypeOf(
+  ActiveEffect.implementation.createOrReplaceDocuments([{ name: "effect" }], { parent: parentActor }),
+).toEqualTypeOf<Promise<{ created: ActiveEffect.Stored[]; replaced: ActiveEffect.Stored[] }>>();
