@@ -504,6 +504,13 @@ expectTypeOf(token["_onControl"]()).toBeVoid();
 expectTypeOf(token["_onControl"]({})).toBeVoid();
 expectTypeOf(token["_onControl"]({ releaseOthers: false })).toBeVoid();
 
+// `switchView` was added in v14.371. The public `control` call takes the Token options, not only the
+// `PlaceableObject` ones.
+expectTypeOf(token.control()).toBeBoolean();
+expectTypeOf(token.control({ switchView: false })).toBeBoolean();
+expectTypeOf(token.control({ releaseOthers: false, pan: true, switchView: true })).toBeBoolean();
+expectTypeOf(token["_onControl"]({ switchView: false })).toBeVoid();
+
 // @ts-expect-error _onRelease always gets passed a value
 expectTypeOf(token["_onRelease"]()).toBeVoid();
 expectTypeOf(token["_onRelease"]({})).toBeVoid();

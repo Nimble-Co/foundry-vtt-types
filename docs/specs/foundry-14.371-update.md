@@ -181,6 +181,35 @@ sound field, and the async scene manager method). Five hold new assertions.
 A new member gets a type test only where a test file already exists, so that the diff stays
 proportionate.
 
+### Review findings
+
+A review of the pull request raised ten findings. Seven were valid and are corrected:
+
+- `ParticleGenerator#container` is a resolved `PIXI.Container`, and only the constructor configuration
+  takes a name or `null`. The first version of this work widened the instance property, which was wrong.
+  The run time resolves a name against `canvas`, falls back to `canvas.primary`, and throws a
+  `TypeError` for anything else.
+- `PartState` gains `scrollSnapshots`, which build 14.371 adds. The interface was also missing `details`,
+  and the first member of each `scrollPositions` entry is a CSS selector, not an element.
+- `BasePlaceableHUD#_capturePaletteScrollPositions` takes a `PartState`, not an `AnyObject`, so that a
+  HUD subclass can forward the state of its own `_preSyncPartState` without a cast.
+- `Token.CreateMeshConfig.meshOptions` is an `AnyMutableObject`, because a listener of the
+  `createTokenMesh` hook sets one option on the record it receives.
+- `Token#control` takes the Token control options, so that `switchView` reaches the public call and not
+  only the protected hook. `Wall#control` is the precedent.
+- `AnyDoorMesh` extends `DoorMesh`, so the class that `CONFIG.Wall.doorMeshClass` holds keeps its
+  members. Each sibling `Any*` class already extends its concrete class.
+- `CompendiumCollection#toggleLockDialog` takes an options type whose `buttons` is optional, because the
+  method supplies its own buttons and merges the caller's options over them.
+
+Two further gaps came out of these findings and are corrected as well, because both are 14.371
+additions: the `proxyHops` and `externalAdminAuth` fields of `ApplicationConfiguration.Schema`, and the
+`required: true` that 14.371 adds to its `cssTheme` field.
+
+Three findings are declined. The last section records each one: the teleport token schema, the
+source-phase return of `clean` and `getInitialValue`, and the angle convention of
+`PIXI.Circle#pointsForArc`.
+
 ### Result
 
 | Gate                                     | Result                               |
@@ -212,6 +241,8 @@ and confirmed against the 14.363 source. A later session can correct them.
   `options` parameter optional therefore cannot apply.
 - `CalendarData#onUpdateWorldTime` is absent.
 - `FormInputConfig.named` is absent.
+- `ApplicationConfiguration.Schema` is missing `tempDir`. The `unixSocket` field was missing too, and
+  this work added it, because the new `validateJoint` reads it.
 - `foundry.applications.ux.Autocomplete` and `FilterMenu` have no declaration file. `CONFIG.ux.FilterMenu`
   is a real 14.371 addition and is blocked on this.
 
@@ -228,13 +259,27 @@ and confirmed against the 14.363 source. A later session can correct them.
 **Wrong or narrow declarations**
 
 - `constants` `ALLOWED_HTML_ATTRIBUTES` is missing the `formula-input` entry.
-- The teleport token behaviour schema is a stub and still names `destination`. The run time has a
-  `destinations` set field.
+- The teleport token behaviour schema is a 14.363-era stub. It declares `destination` and `choice` only.
+  The run time holds `destinations` (a set field of relative Region UUIDs), `placement`, `snap`,
+  `choice`, `revealed`, `dialog` and `transition`. The `migrateData` that this work added shims the
+  `destination` name, so the shim and the schema disagree. The whole schema needs authoring, with its
+  own type tests, so it does not belong in this update. The same file types the `_confirmQuery` data
+  with a `token` key; the run time destructures `tokenUuid`.
 - `Scene#activate` and `Scene#pullUsers` take no options. The run time takes `viewOptions`, `pullUsers`,
   `updateData` and `updateOptions` on `activate`, and `viewOptions` on `pullUsers`.
 - `Token.ControlOptions.pan` is a `boolean`. The run time also accepts a token panning options object.
 - The second parameter of `Notifications#update` is required. The run time gives it a default.
 - `JournalEntryPageVideoSheet` has an empty class body, so a new override is not mirrored there.
+- `DataField#clean` and `DataField#getInitialValue` return `InitializedType`. The run time can return
+  `null` or `undefined` from either one. The `TODO` at `src/foundry/common/data/fields.d.mts:216` owns
+  this imprecision. `ExtendedNumberField` shows it most clearly, because its `InitializedType` excludes
+  `null` on purpose while a cleaned source value keeps it. A narrower return on that one subclass would
+  break the subtype relation with `NumberField`, so the fix belongs on the base. The `PersistedType` of
+  the field already states that a stored value can be `null`.
+- `PIXI.Circle#pointsForArc` documents an angle convention that its own run time does not use. The
+  ellipse method has the same text, and this work added a remark there. The circle text is untouched.
+- `ApplicationConfiguration.Schema` carries `label` and `hint` options, and a `_validatePort` static,
+  that the `common/config.mjs` source does not have. The `port` options also disagree with that source.
 
 ## Further Notes
 

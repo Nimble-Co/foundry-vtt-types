@@ -55,10 +55,14 @@ declare namespace ApplicationConfiguration {
       hint: "SETUP.CompressSocketHint";
     }>;
 
+    /**
+     * @remarks v14.371 added `required: true`.
+     */
     cssTheme: fields.StringField<{
+      required: true;
       blank: false;
       choices: typeof foundry.CONST.CSS_THEMES;
-      initial: "foundry";
+      initial: "dark";
       label: "SETUP.CSSTheme";
       hint: "SETUP.CSSThemeHint";
     }>;
@@ -67,6 +71,11 @@ declare namespace ApplicationConfiguration {
      * The absolute path of the user data directory (obscured)
      */
     dataPath: fields.StringField<{ label: "SETUP.DataPathLabel"; hint: "SETUP.DataPathHint" }>;
+
+    /**
+     * A custom path where downloaded package archives are temporarily stored
+     */
+    tempDir: fields.StringField;
 
     deleteNEDB: fields.BooleanField<{ label: "SETUP.DeleteNEDBLabel"; hint: "SETUP.DeleteNEDBHint" }>;
 
@@ -117,9 +126,22 @@ declare namespace ApplicationConfiguration {
     }>;
 
     /**
+     * The absolute path of a Unix domain socket on which the server listens, in place of a port
+     * @remarks The run time validates that the path is absolute and holds at least two characters.
+     * {@linkcode ApplicationConfiguration.validateJoint} needs either this or a `port`.
+     */
+    unixSocket: fields.StringField<{ required: true; nullable: true; blank: false }>;
+
+    /**
      * The Internet Protocol version to use, either 4 or 6.
      */
     protocol: fields.NumberField<{ integer: true; choices: [4, 6]; nullable: true }>;
+
+    /**
+     * The number of trusted proxy hops for socket connection limits
+     * @remarks Added in v14.371.
+     */
+    proxyHops: fields.NumberField<{ required: true; nullable: false; integer: true; min: 0; initial: 1 }>;
 
     /**
      * An external-facing proxied port used for invitation addresses and URLs
@@ -130,6 +152,11 @@ declare namespace ApplicationConfiguration {
      * Is the application running in SSL mode at a reverse-proxy level?
      */
     proxySSL: fields.BooleanField<{ initial: false }>;
+
+    /**
+     * @remarks Added in v14.371. The Foundry source gives no description for this field.
+     */
+    externalAdminAuth: fields.BooleanField<{ initial: false }>;
 
     /**
      * A URL path part which prefixes normal application routing

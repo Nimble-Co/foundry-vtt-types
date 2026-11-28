@@ -1,5 +1,6 @@
 import type { AnyObject, DeepPartial, Identity } from "#utils";
 import type ApplicationV2 from "../api/application.d.mts";
+import type HandlebarsApplicationMixin from "../api/handlebars-application.d.mts";
 import type FormDataExtended from "../ux/form-data-extended.d.mts";
 import type { PlaceableObject } from "#client/canvas/placeables/_module.d.mts";
 
@@ -60,7 +61,7 @@ declare class BasePlaceableHUD<
     partId: string,
     newElement: HTMLElement,
     priorElement: HTMLElement,
-    state: AnyObject,
+    state: HandlebarsApplicationMixin.PartState,
   ): void;
 
   protected override _updatePosition(position: ApplicationV2.Position): ApplicationV2.Position;

@@ -29,10 +29,19 @@ const gen = new ParticleGenerator({
 
 expectTypeOf(empty).toEqualTypeOf<ParticleGenerator>();
 
+// v14.370 takes a property name on `canvas`, or `null` for `canvas.primary`, in the configuration.
+// The constructor resolves either form, so the instance property stays a container.
+new ParticleGenerator({ container: "primary" });
+new ParticleGenerator({ container: null });
+declare const someContainer: PIXI.Container;
+new ParticleGenerator({ container: someContainer });
+
+// @ts-expect-error The configuration takes a container, a name on `canvas`, or `null`.
+new ParticleGenerator({ container: 1 });
+
 // Instance properties.
 expectTypeOf(gen.mode).toEqualTypeOf<ParticleGenerator.Mode>();
-// v14.370 allows a property name on `canvas`, and `null` for `canvas.primary`.
-expectTypeOf(gen.container).toEqualTypeOf<PIXI.Container | string | null>();
+expectTypeOf(gen.container).toEqualTypeOf<PIXI.Container>();
 expectTypeOf(gen.textures).toEqualTypeOf<PIXI.Texture[]>();
 expectTypeOf(gen.maxParticles).toBeNumber();
 expectTypeOf(gen.manualSpawning).toBeBoolean();

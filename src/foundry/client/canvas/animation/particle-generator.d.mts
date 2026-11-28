@@ -91,13 +91,13 @@ declare class ParticleGenerator {
   mode: ParticleGenerator.Mode;
 
   /**
-   * The parent container which receives the internal particle container, or its property name on
-   * `canvas`. A name is resolved when the generator is constructed.
-   * @defaultValue `null`, which means `canvas.primary`
-   * @remarks `string | null` was added in v14.370; passing an unresolvable name previously crashed the
-   * canvas.
+   * The parent container which receives the internal particle container.
+   * @remarks Always a resolved container. The constructor resolves a configured name against `canvas`,
+   * falls back to `canvas.primary` for a nullish value, and throws a `TypeError` if the result is not a
+   * {@linkcode PIXI.Container}. v14.370 added the name and `null` forms to
+   * {@linkcode ParticleGenerator.Configuration.container | the configuration}, not here.
    */
-  container: PIXI.Container | string | null;
+  container: PIXI.Container;
 
   /**
    * An optional anchor used to attach areas and behaviors.
@@ -1389,9 +1389,13 @@ declare namespace ParticleGenerator {
     sort: number;
 
     /**
-     * The parent container which receives the internal particle container. Defaults to `canvas.primary`.
+     * The parent container which receives the internal particle container, or its property name on
+     * `canvas`. A name is resolved when the generator is constructed.
+     * @defaultValue `null`, which means `canvas.primary`
+     * @remarks The name and `null` forms were added in v14.370. The constructor throws a `TypeError`
+     * if the value does not resolve to a {@linkcode PIXI.Container}.
      */
-    container: PIXI.Container;
+    container: PIXI.Container | string | null;
 
     /**
      * The ticker used to drive the update loop. Defaults to {@linkcode CanvasAnimation.ticker}.

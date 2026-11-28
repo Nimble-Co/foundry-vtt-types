@@ -57,6 +57,12 @@ declare global {
        * @param options   - Options which affect how the ellipse is converted
        * @returns An array of points along the requested arc
        * @remarks Returns an empty array if either `width` or `height` is falsey.
+       *
+       * The angle convention above is the text of the Foundry source, and it does not agree with the
+       * run time: this method takes each point from
+       * {@linkcode PIXI.Ellipse.pointAtAngle | pointAtAngle}, so `0` is due east, `π / 2` is due south,
+       * `π` or `-π` is due west, and `-π / 2` is due north. The same mismatch is in
+       * {@linkcode PIXI.Circle.pointsForArc | PIXI.Circle#pointsForArc}.
        */
       pointsForArc(fromAngle: number, toAngle: number, options?: Ellipse.PointsForArcOptions): Canvas.Point[];
 

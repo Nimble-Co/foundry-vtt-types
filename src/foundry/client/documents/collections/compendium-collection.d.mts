@@ -340,7 +340,7 @@ declare class CompendiumCollection<
    * Resolves to `undefined` if the dialog is cancelled or dismissed. A `world` pack, and a `module`
    * pack with neither a download nor a manifest, skip the confirmation and unlock directly.
    */
-  toggleLockDialog(options?: DialogV2.WaitOptions): Promise<this | undefined>;
+  toggleLockDialog(options?: CompendiumCollection.ToggleLockDialogOptions): Promise<this | undefined>;
 
   /**
    * Migrate a compendium pack.
@@ -705,6 +705,16 @@ declare namespace CompendiumCollection {
   }>;
 
   interface MigrateOptions extends _MigrateOptions {}
+
+  /**
+   * The options of {@link CompendiumCollection.toggleLockDialog | `CompendiumCollection#toggleLockDialog`}.
+   * @remarks Added in v14.371. The method supplies its own `buttons`, and the passed options are merged
+   * over that configuration, so `buttons` is optional here. The same options then reach
+   * {@link CompendiumCollection.duplicateCompendiumDialog | `duplicateCompendiumDialog`} for the
+   * `"duplicate"` choice.
+   */
+  interface ToggleLockDialogOptions
+    extends Omit<DialogV2.WaitOptions, "buttons">, InexactPartial<Pick<DialogV2.WaitOptions, "buttons">> {}
 
   // Note(LukeAbby): One neat possibility for this type would be making something like `type: "foo"`,
   // `type__ne: "foo"`, and `type__in: ["foo", "bar"]` all narrow `system`.

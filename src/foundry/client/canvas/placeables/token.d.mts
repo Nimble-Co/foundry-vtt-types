@@ -1,5 +1,5 @@
 import type {
-  AnyObject,
+  AnyMutableObject,
   Coalesce,
   DeepPartial,
   FixedInstanceType,
@@ -898,6 +898,12 @@ declare class Token extends PlaceableObject<TokenDocument.Implementation> {
    */
   protected _removeAllFilterEffects(): void;
 
+  /**
+   * @remarks Fake override, so that the Token options reach the public call. {@linkcode PlaceableObject.control}
+   * forwards them to {@linkcode Token._onControl | #_onControl}.
+   */
+  override control(options?: Token.ControlOptions): boolean;
+
   protected override _onControl(options: Token.ControlOptions): void;
 
   protected override _onRelease(options: HandleEmptyObject<Token.ReleaseOptions>): void;
@@ -1125,8 +1131,10 @@ declare namespace Token {
     /**
      * Additional options passed to the mesh class constructor
      * @defaultValue `{}`
+     * @remarks Mutable, because a listener of the `createTokenMesh` hook can set one option on the
+     * record it receives, as well as replace the whole record.
      */
-    meshOptions: AnyObject;
+    meshOptions: AnyMutableObject;
   }
 
   interface DrawOptions extends PlaceableObject.DrawOptions {}
