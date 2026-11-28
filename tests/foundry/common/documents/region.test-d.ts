@@ -112,8 +112,9 @@ expectTypeOf(myRegion.shapes).toEqualTypeOf<
     | ({ type: "grid" } & foundry.data.GridShapeData)
   >
 >();
-expectTypeOf(myRegion.elevation.bottom).toEqualTypeOf<number | null>();
-expectTypeOf(myRegion.elevation.top).toEqualTypeOf<number | null>();
+// both are ExtendedNumberFields since 14.370: a source `null` initializes as -+Infinity
+expectTypeOf(myRegion.elevation.bottom).toEqualTypeOf<number>();
+expectTypeOf(myRegion.elevation.top).toEqualTypeOf<number>();
 
 expectTypeOf(myRegion.behaviors).toEqualTypeOf<
   EmbeddedCollection<RegionBehavior.Stored, RegionDocument.Implementation>

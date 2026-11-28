@@ -17,6 +17,13 @@ declare abstract class InteractionLayer extends CanvasLayer {
   static get TOGGLE_PALETTE(): Partial<SceneControls.Tool>;
 
   /**
+   * The shared "snap to grid vertices" tool.
+   * @remarks Added in v14.371. A getter, so it returns a new object each time.
+   * @privateRemarks `Partial` mirrors the `@type {Partial<SceneControlTool>}` of the Foundry source.
+   */
+  static get FORCE_SNAP_VERTICES(): Partial<SceneControls.Tool>;
+
+  /**
    * Is this layer currently active
    */
   get active(): boolean;

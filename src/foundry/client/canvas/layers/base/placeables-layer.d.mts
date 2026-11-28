@@ -458,7 +458,7 @@ declare class PlaceablesLayer<out DocumentName extends PlaceablesLayer.DocumentN
    */
   protected _createPreview(
     createData: Document.CreateDataForName<DocumentName>,
-    options?: PlaceablesLayer.CreatePreviewOptions, // not:null (destructured)
+    options?: PlaceablesLayer.CreatePreviewOptions<DocumentName>, // not:null (destructured)
   ): Promise<Document.ObjectFor<DocumentName>>;
 
   protected override _onClickLeft(event: Canvas.Event.Pointer): void;
@@ -859,12 +859,29 @@ declare namespace PlaceablesLayer {
   interface CanvasCoordinatesFromDropOptions extends _CanvasCoordinatesFromDropOptions {}
 
   /** @internal */
-  type _CreatePreviewOptions = NullishProps<{
+  type _CreatePreviewOptions<DocumentName extends DocumentNames> = NullishProps<{
+    /**
+     * Document creation options
+     * @defaultValue `{}`
+     * @remarks Added in v14.371. `parent` and `pack` are overwritten, so they are omitted here. The
+     * preview document itself is always constructed with `renderSheet: false`; a `renderSheet` here
+     * only gives the default of {@linkcode _CreatePreviewOptions.renderSheet | renderSheet}.
+     */
+    createOptions: Omit<Document.Database.CreateDocumentsOperationForName<DocumentName>, "parent" | "pack">;
+
     /**
      * Render the preview object config sheet?
-     * @defaultValue `true`
+     * @defaultValue `createOptions.renderSheet ?? true`
      */
     renderSheet: boolean;
+
+    /**
+     * Options to forward to the document sheet's render call.
+     * @defaultValue `{}`
+     * @remarks Added in v14.371. `renderContext` defaults to the string `create` plus the document name,
+     * for example `createToken`, and `renderData` defaults to the passed `createData`.
+     */
+    renderOptions: Document.CreateDialogRenderOptions;
 
     /**
      * The offset-top position where the sheet should be rendered
@@ -879,7 +896,9 @@ declare namespace PlaceablesLayer {
     left: number;
   }>;
 
-  interface CreatePreviewOptions extends _CreatePreviewOptions {}
+  interface CreatePreviewOptions<
+    DocumentName extends DocumentNames = DocumentNames,
+  > extends _CreatePreviewOptions<DocumentName> {}
 }
 
 export default PlaceablesLayer;

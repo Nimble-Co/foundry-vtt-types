@@ -84,12 +84,14 @@ declare class SceneManager {
    * @param additionalSources - Additional sources to load.
    * @param level             - The Level to load textures for.
    * @remarks A no-op in `SceneManager`. Subclasses add entries to `textures` and to `additionalSources`.
+   *
+   * `async` since v14.370, so an override may await work while it decides which textures to load.
    */
   protected _loadTextures(
     textures: Record<string, string | PIXI.Texture | PIXI.Spritesheet>,
     additionalSources: string[],
     level: Level.Implementation,
-  ): void;
+  ): Promise<void>;
 
   /**
    * Additional behaviors to perform after core groups and layers are drawn to the canvas.

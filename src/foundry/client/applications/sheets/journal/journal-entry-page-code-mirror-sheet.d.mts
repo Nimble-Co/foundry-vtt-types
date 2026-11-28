@@ -30,20 +30,6 @@ declare class JournalEntryPageCodeMirrorSheet<
     options: DeepPartial<HandlebarsApplicationMixin.RenderOptions>,
   ): Promise<void>;
 
-  protected override _preSyncPartState(
-    partId: string,
-    newElement: HTMLElement,
-    priorElement: HTMLElement,
-    state: HandlebarsApplicationMixin.PartState,
-  ): void;
-
-  protected override _syncPartState(
-    partId: string,
-    newElement: HTMLElement,
-    priorElement: HTMLElement,
-    state: HandlebarsApplicationMixin.PartState,
-  ): void;
-
   protected override _attachFrameListeners(): void;
 
   /**

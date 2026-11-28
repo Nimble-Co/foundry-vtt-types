@@ -47,6 +47,22 @@ declare class BasePlaceableHUD<
     options: DeepPartial<RenderOptions> & { isFirstRender: boolean },
   ): Promise<RenderContext>;
 
+  /**
+   * Capture the scroll positions of palettes.
+   * @param partId       - The id of the part being rendered
+   * @param newElement   - The new rendered HTML element for the part
+   * @param priorElement - The prior rendered HTML element for the part
+   * @param state        - A state object which is used to synchronize after replacement
+   * @remarks Added in v14.371. The HUD subclasses call it from their `_preSyncPartState`.
+   * @internal
+   */
+  _capturePaletteScrollPositions(
+    partId: string,
+    newElement: HTMLElement,
+    priorElement: HTMLElement,
+    state: AnyObject,
+  ): void;
+
   protected override _updatePosition(position: ApplicationV2.Position): ApplicationV2.Position;
 
   protected override _postRender(

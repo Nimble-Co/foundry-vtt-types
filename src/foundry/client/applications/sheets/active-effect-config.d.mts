@@ -1,5 +1,6 @@
 import type { AnyObject, DeepPartial, Identity } from "#utils";
 import type DocumentSheetV2 from "../api/document-sheet.d.mts";
+import type { HTMLProseMirrorElement } from "../elements/_module.d.mts";
 import type HandlebarsApplicationMixin from "../api/handlebars-application.d.mts";
 import type FormDataExtended from "../ux/form-data-extended.d.mts";
 
@@ -32,8 +33,6 @@ declare class ActiveEffectConfig<
 
   static override TABS: Record<string, ApplicationV2.TabsConfiguration>;
 
-  protected override _attachFrameListeners(): void;
-
   protected override _preparePartContext(
     partId: string,
     context: ApplicationV2.RenderContextOf<this>,
@@ -63,6 +62,11 @@ declare class ActiveEffectConfig<
    * @param index  - The object's index in the submitted array.
    */
   protected _processChangeSubmission(change: ActiveEffect.ChangeData, index: number): void;
+
+  /**
+   * @remarks Added in v14.370. Adds its own plugins to the record that `super` prepared.
+   */
+  protected override _onConfigurePlugins(event: HTMLProseMirrorElement.PluginsEvent): void;
 
   protected override _onChangeForm(formConfig: ApplicationV2.FormConfiguration, event: Event): void;
 }

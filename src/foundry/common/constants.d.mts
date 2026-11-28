@@ -773,6 +773,11 @@ export declare const SETUP_VIEWS: readonly ["auth", "license", "setup", "players
 export type SETUP_VIEWS = ValueOf<typeof SETUP_VIEWS>;
 
 /**
+ * The approver of a Macro whose command must be approved by a Gamemaster.
+ */
+export declare const MACRO_APPROVAL_REQUIRED: "required";
+
+/**
  * An Array of valid MacroAction scope values
  */
 export declare const MACRO_SCOPES: readonly ["global", "actors", "actor"];
@@ -2071,6 +2076,16 @@ export declare const TIMEOUTS: Readonly<{
   PACKAGE_REPOSITORY: 10000;
 
   /**
+   * The specific timeout for retrieving the package index directly from the CDN.
+   */
+  PACKAGE_INDEX: 3000;
+
+  /**
+   * The specific timeout for retrieving the detail object of a single package.
+   */
+  PACKAGE_DETAILS: 2000;
+
+  /**
    * The specific timeout for the IP address lookup service.
    */
   IP_DISCOVERY: 5000;
@@ -2267,6 +2282,7 @@ export const ALLOWED_HTML_ATTRIBUTES: DeepReadonly<{
     "list",
     "max",
     "min",
+    "multiple",
     "readonly",
     "size",
     "src",

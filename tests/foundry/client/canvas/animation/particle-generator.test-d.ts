@@ -31,7 +31,8 @@ expectTypeOf(empty).toEqualTypeOf<ParticleGenerator>();
 
 // Instance properties.
 expectTypeOf(gen.mode).toEqualTypeOf<ParticleGenerator.Mode>();
-expectTypeOf(gen.container).toEqualTypeOf<PIXI.Container>();
+// v14.370 allows a property name on `canvas`, and `null` for `canvas.primary`.
+expectTypeOf(gen.container).toEqualTypeOf<PIXI.Container | string | null>();
 expectTypeOf(gen.textures).toEqualTypeOf<PIXI.Texture[]>();
 expectTypeOf(gen.maxParticles).toBeNumber();
 expectTypeOf(gen.manualSpawning).toBeBoolean();

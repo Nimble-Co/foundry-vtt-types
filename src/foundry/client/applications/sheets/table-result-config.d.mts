@@ -1,5 +1,6 @@
 import type { DeepPartial, Identity } from "#utils";
 import type DocumentSheetV2 from "../api/document-sheet.d.mts";
+import type { HTMLProseMirrorElement } from "../elements/_module.d.mts";
 import type HandlebarsApplicationMixin from "../api/handlebars-application.d.mts";
 import type FormDataExtended from "../ux/form-data-extended.d.mts";
 
@@ -51,6 +52,11 @@ declare class TableResultConfig<
     formData: FormDataExtended,
     updateData?: unknown,
   ): object;
+
+  /**
+   * @remarks Added in v14.370. Adds its own plugins to the record that `super` prepared.
+   */
+  protected override _onConfigurePlugins(event: HTMLProseMirrorElement.PluginsEvent): void;
 
   protected override _onChangeForm(formConfig: ApplicationV2.FormConfiguration, event: Event): void;
 }

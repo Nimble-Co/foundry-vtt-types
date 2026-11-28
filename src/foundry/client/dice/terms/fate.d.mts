@@ -19,13 +19,19 @@ declare class FateDie extends DiceTerm {
 
   static override MODIFIERS: FateDie.Modifiers;
 
-  override roll({
-    minimize,
-    maximize,
-    ...options
-  }?: InexactPartial<DiceTerm.EvaluationOptions>): Promise<DiceTerm.Result>;
+  /**
+   * @remarks Added in v14.370. Marks a result of `-1` as a failure and a result of `1` as a success,
+   * in the same way as {@link FateDie.roll | `roll`}.
+   */
+  override _evaluateSync(options?: InexactPartial<DiceTerm.EvaluationOptions>): this;
 
-  override mapRandomFace(randomUniform: number): number;
+  /**
+   * @remarks Marks a result of `-1` as a failure and a result of `1` as a success.
+   *
+   * No longer destructures `minimize` and `maximize` since v14.370; the whole `options` object goes to
+   * `super`. The `mapRandomFace` override was removed in the same build.
+   */
+  override roll(options?: InexactPartial<DiceTerm.EvaluationOptions>): Promise<DiceTerm.Result>;
 
   override getResultLabel(result: DiceTerm.Result): string;
 }

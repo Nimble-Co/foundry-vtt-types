@@ -55,6 +55,12 @@ declare class GridLayer extends CanvasLayer {
   protected override _draw(options: HandleEmptyObject<GridLayer.DrawOptions>): Promise<void>;
 
   /**
+   * @remarks Added in v14.371. Clears the highlight layers and destroys the children of
+   * {@link GridLayer.highlight | `highlight`} before the `super` call.
+   */
+  protected override _tearDown(options: HandleEmptyObject<GridLayer.TearDownOptions>): Promise<void>;
+
+  /**
    * Creates the grid mesh.
    */
   protected _drawMesh(): Promise<GridMesh>;

@@ -362,8 +362,15 @@ declare abstract class TypeDataModel<
   /**
    * Specific callback actions to take when the embedded HTML for this Document has been added to the DOM.
    * @param element - The embedded document HTML
+   * @param options - Additional options
+   * @remarks v14.371 added the `options` parameter.
+   * {@linkcode ClientDocumentMixin.AnyMixed.onEmbed | ClientDocument#onEmbed} forwards its own options here.
    */
-  onEmbed(element: foundry.applications.elements.HTMLDocumentEmbedElement): void;
+  // options: not null (parameter default only)
+  onEmbed(
+    element: foundry.applications.elements.HTMLDocumentEmbedElement,
+    options?: ClientDocument.OnEmbedOptions,
+  ): void;
 
   /* -------------------------------------------- */
   /*  Database Operations                         */

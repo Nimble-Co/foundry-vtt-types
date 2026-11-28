@@ -22,6 +22,14 @@ declare class AsyncWorker extends Worker {
   get ready(): Promise<void>;
 
   /**
+   * Has this worker been terminated?
+   * @defaultValue `false`
+   * @remarks Added in v14.371. Once this is `true`,
+   * {@link AsyncWorker.executeFunction | `executeFunction`} throws.
+   */
+  get terminated(): boolean;
+
+  /**
    * An auto-incrementing task index.
    * @defaultValue `0`
    * @internal

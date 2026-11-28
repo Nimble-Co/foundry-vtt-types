@@ -90,7 +90,7 @@ The source is at `~/foundry/v14`, if not found ask the user where the foundry so
 
 If the Foundry source does not agree with a type in this repository, the Foundry source wins.
 
-Build **14.367** is the reference build. Later builds are not compared with the type surface.
+Build **14.371** is the reference build. Later builds are not compared with the type surface.
 
 For Foundry API documentation in prose, use the `context7` MCP server. First call `mcp__context7__resolve-library-id`. Then call `mcp__context7__query-docs`. Use this server before you use a web search.
 
@@ -209,7 +209,7 @@ CI runs three jobs for each pull request: **typecheck**, **lint**, and **test**.
 
 `husky` and `lint-staged` run a subset of the checks before each commit. Do not use `--no-verify` unless the user asks for it.
 
-**This fork does not publish to npm.** Consumers install from a git tag, for example `fvtt-types@github:Fronix/foundry-vtt-types#v14.363.0`.
+**This fork does not publish to npm.** Consumers install from a git tag, for example `fvtt-types@github:Fronix/foundry-vtt-types#v14.371.0`.
 
 ---
 

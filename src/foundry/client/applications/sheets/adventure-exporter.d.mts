@@ -36,6 +36,18 @@ declare class AdventureExporter<
    */
   contentTree: Record<string, AdventureExporter.ContentTreeRoot>;
 
+  /**
+   * @remarks Added in v14.369, as part of the fix for an `AdventureExporter` silently duplicating an
+   * Adventure under a new ID.
+   */
+  protected override _onFirstRender(
+    context: DeepPartial<RenderContext>,
+    options: DeepPartial<RenderOptions>,
+  ): Promise<void>;
+
+  /** @remarks Added in v14.369. */
+  protected override _onClose(options: DeepPartial<RenderOptions>): void;
+
   protected override _prepareContext(
     options: DeepPartial<RenderOptions> & { isFirstRender: boolean },
   ): Promise<RenderContext>;

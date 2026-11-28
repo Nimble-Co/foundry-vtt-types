@@ -88,6 +88,12 @@ declare class ParentheticalTerm extends RollTerm {
 
   /** Construct a Parenthetical from parser information. */
   static override fromParseNode(node: ParentheticalRollParseNode): ParentheticalTerm;
+
+  /**
+   * @remarks Added in v14.370. Serializes the inner {@linkcode Roll}, which the base implementation
+   * left as a live instance.
+   */
+  override toJSON(): Record<string, unknown>;
 }
 
 declare namespace ParentheticalTerm {

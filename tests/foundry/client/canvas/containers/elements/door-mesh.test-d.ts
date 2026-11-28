@@ -74,9 +74,10 @@ describe("DoorMesh tests", () => {
     expectTypeOf(myDM.initialize(animationConfiguration));
     expectTypeOf(myDM.initialize(animationConfigurationInexact));
 
-    expectTypeOf(myDM.animate()).toEqualTypeOf<Promise<void>>();
-    expectTypeOf(myDM.animate(true)).toEqualTypeOf<Promise<void>>();
-    expectTypeOf(myDM.animate(false)).toEqualTypeOf<Promise<void>>();
+    // v14.371 returns whether the animation completed.
+    expectTypeOf(myDM.animate()).toEqualTypeOf<Promise<boolean>>();
+    expectTypeOf(myDM.animate(true)).toEqualTypeOf<Promise<boolean>>();
+    expectTypeOf(myDM.animate(false)).toEqualTypeOf<Promise<boolean>>();
   });
 
   test("DoorAnimationFunctions and Hooks", () => {

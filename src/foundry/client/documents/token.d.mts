@@ -472,7 +472,13 @@ declare namespace TokenDocument {
        * How far in distance units the Token can see without the aid of a light source
        * @defaultValue `0`
        */
-      range: fields.NumberField<{ required: true; nullable: true; min: 0; step: 0.01; initial: 0 }>;
+
+      /**
+       * @remarks The run time option is `extension: Infinity`. A source value of `null` initializes
+       * as `Infinity`. TypeScript has no literal type for `Infinity`, so the option is inferred from
+       * the finite `min` and is not declared.
+       */
+      range: fields.ExtendedNumberField<{ required: true; min: 0; step: 0.01; initial: 0 }>;
 
       /**
        * An angle at which the Token can see relative to their direction of facing
@@ -655,7 +661,7 @@ declare namespace TokenDocument {
      * The maximum range in distance units at which this mode can detect targets
      * @defaultValue `null`
      */
-    range: fields.NumberField<{ required: true; min: 0; step: 0.01 }>;
+    range: fields.ExtendedNumberField<{ required: true; min: 0; step: 0.01 }>;
   }
 
   interface DetectionModeData extends fields.SchemaField.InitializedData<DetectionModeSchema> {}

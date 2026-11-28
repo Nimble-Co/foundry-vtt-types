@@ -159,7 +159,8 @@ expectTypeOf(myToken.bar2.attribute).toEqualTypeOf<string | null>();
 expectTypeOf(myToken.light).toEqualTypeOf<foundry.data.LightData>();
 
 expectTypeOf(myToken.sight.enabled).toBeBoolean();
-expectTypeOf(myToken.sight.range).toEqualTypeOf<number | null>();
+// `range` is an ExtendedNumberField since 14.370: a source `null` initializes as `Infinity`
+expectTypeOf(myToken.sight.range).toEqualTypeOf<number>();
 expectTypeOf(myToken.sight.angle).toBeNumber();
 expectTypeOf(myToken.sight.visionMode).toBeString();
 expectTypeOf(myToken.sight.color).toEqualTypeOf<Color | null>;
@@ -167,11 +168,11 @@ expectTypeOf(myToken.sight.attenuation).toBeNumber();
 expectTypeOf(myToken.sight.brightness).toBeNumber();
 expectTypeOf(myToken.sight.saturation).toBeNumber();
 expectTypeOf(myToken.sight.contrast).toBeNumber();
-expectTypeOf(myToken.detectionModes).toEqualTypeOf<Record<string, { enabled: boolean; range: number | null }>>();
+expectTypeOf(myToken.detectionModes).toEqualTypeOf<Record<string, { enabled: boolean; range: number }>>();
 const someMode = myToken.detectionModes["lightPerception"];
 if (someMode) {
   expectTypeOf(someMode.enabled).toBeBoolean();
-  expectTypeOf(someMode.range).toEqualTypeOf<number | null>();
+  expectTypeOf(someMode.range).toEqualTypeOf<number>();
 }
 expectTypeOf(myToken.ring.enabled).toBeBoolean();
 expectTypeOf(myToken.ring.subject.texture).toEqualTypeOf<string | null>();

@@ -8,10 +8,11 @@ import type { Wall } from "#client/canvas/placeables/_module.d.mts";
  */
 declare class DoorMesh extends PrimarySpriteMesh {
   /**
-   * Construct a DoorMesh by providing {@linkcode PrimarySpriteMesh} constructor options and specific door configuration.
-   * @remarks `options` is required, `texture` and `object` must be passed or construction will throw.
-   *
-   * If no door configuration options are passed, the `"swing"` animation config will be loaded
+   * Construct a DoorMesh. Call {@link DoorMesh.initialize | `initialize`} after construction to prepare
+   * its animation and rendered state.
+   * @remarks Since v14.371 the constructor reads only `style` and no longer configures the mesh, so the
+   * animation options moved to {@link DoorMesh.initialize | `initialize`}. `texture` and `object` stay
+   * required here, because {@link DoorMesh.initialize | `initialize`} cannot run without them.
    */
   constructor(options: DoorMesh.ConstructorOptions);
 
@@ -44,18 +45,89 @@ declare class DoorMesh extends PrimarySpriteMesh {
   get animationId(): string;
 
   /**
+   * The resolved animation options and callbacks. Available after initialization.
+   * @remarks Added in v14.371.
+   */
+  get animationConfig(): Readonly<Required<DoorMesh.AnimationConfiguration>>;
+
+  /**
+   * The rendering style of this door mesh.
+   * @remarks Added in v14.371.
+   */
+  get doorStyle(): DoorMesh.DoorStyle;
+
+  /**
    * Configure and initialize the DoorMesh.
-   * This is called automatically upon construction, but may be called manually later to update the DoorMesh.
-   * @remarks Despite all properties of {@linkcode DoorMesh.AnimationConfiguration} being optional, `options`
-   * lacks a `={}` default, so you must pass at least an empty object
+   * Call this after construction so that subclass fields exist before any overridable methods run.
+   * Reinitializing cancels the current animation and resets the closed position and animation state.
+   * @remarks Despite all properties of {@linkcode DoorMesh.AnimationConfiguration} being optional, `animation`
+   * lacks a `={}` default, so you must pass at least an empty object.
+   *
+   * Fires the `configure` and `refresh` events on the mesh.
    */
   initialize(animation: DoorMesh.AnimationConfiguration): void;
 
   /**
-   * Animate the door to its current rendered state.
-   * @param open - Is the door now open or closed? (default: {@linkcode Wall.isOpen | this.object.isOpen})
+   * Initialize animation parameters after applying the closed door pose.
+   * @remarks Added in v14.371. Calls the `initialize` callback of the animation config.
    */
-  animate(open?: boolean): Promise<void>;
+  protected _initializeAnimation(open: boolean): void;
+
+  /**
+   * Compute the door's position and appearance when closed.
+   * @remarks Added in v14.371 as a protected extension point. Was the private `##getClosedPosition`.
+   */
+  protected _getClosedPosition(config?: DoorMesh.AnimationConfiguration): DoorMesh.StateSnapshot;
+
+  /**
+   * Apply the current animation state and rendering adjustments to the mesh.
+   * This does not advance the animation or change its stored values.
+   * The mesh must have been initialized before calling this method.
+   * @remarks Added in v14.371 as a public extension point. Was the private `##refresh`.
+   *
+   * Returns early, without an effect, if the mesh is destroyed. Fires the `refresh` event otherwise.
+   */
+  refresh(): this;
+
+  /**
+   * Copy the current animation state for rendering.
+   * Override this method to adjust the copy returned by super, for example to apply parallax.
+   * @remarks Added in v14.371. Do not change the stored animation state or advance effects here;
+   * repeated refreshes must give the same result.
+   */
+  protected _getRenderState(): DoorMesh.StateSnapshot;
+
+  /**
+   * Run the callback before opening or closing the door.
+   * @remarks Added in v14.371. Calls the `preAnimate` callback of the animation config.
+   */
+  protected _prepareAnimation(open: boolean): Promise<void> | void;
+
+  /**
+   * Prepare the attributes for the requested opening or closing animation.
+   * @remarks Added in v14.371. Calls the `animate` callback of the animation config.
+   */
+  protected _getAnimationAttributes(open: boolean): CanvasAnimation.Attribute[];
+
+  /**
+   * Run the animation completion callback, including after external cancellation.
+   * This is not called during initialization or after the animation is replaced or the mesh is destroyed.
+   * @remarks Added in v14.371. Calls the `postAnimate` callback of the animation config. A callback which
+   * changes animation state must refresh it itself.
+   */
+  protected _finalizeAnimation(open: boolean): Promise<void> | void;
+
+  /**
+   * Animate the door toward the requested open or closed state.
+   * The mesh must have been initialized before calling this method.
+   * @param open - Whether to open the door. Defaults to the wall's current state.
+   * @returns Whether the animation and its completion callback finished without being replaced.
+   * @remarks Returned `Promise<void>` before v14.371.
+   */
+  animate(open?: boolean): Promise<boolean>;
+
+  /** @remarks Terminates any running animation before the `super` call. */
+  override destroy(options?: PIXI.IDestroyOptions | boolean): void;
 
   /**
    * Configure the `"swing"` animation.
@@ -110,8 +182,15 @@ declare namespace DoorMesh {
    * @remarks Foundry types {@linkcode AnimationConfiguration.style | style} as required at construction, but it gets passed
    * to `##configure` via {@linkcode DoorMesh.initialize | #initialize}, where it has a default applied
    */
-  interface ConstructorOptions
-    extends Omit<PrimarySpriteMesh.ConstructorOptions, "object" | "texture">, AnimationConfiguration {
+  interface ConstructorOptions extends Omit<PrimarySpriteMesh.ConstructorOptions, "object" | "texture"> {
+    /**
+     * The rendering style of the door mesh.
+     * @remarks Since v14.371 this is the only door option the constructor reads. The remaining
+     * {@linkcode DoorMesh.AnimationConfiguration} members moved to
+     * {@link DoorMesh.initialize | `DoorMesh#initialize`}.
+     */
+    style?: DoorStyle | undefined;
+
     /**
      * Texture passed to the SpriteMesh.
      * @remarks Required for {@linkcode DoorMesh}, as the constructor calls `##configure` which calls `##getClosedPosition`

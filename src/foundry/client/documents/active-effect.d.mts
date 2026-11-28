@@ -408,8 +408,10 @@ declare namespace ActiveEffect {
     /**
      * The maximum duration of the effect, in the units defined by {@linkcode DurationSchema.units | units}
      * @defaultValue `null`
+     * @remarks A source value of `null` initializes as `Infinity`. The `extension` option is inferred
+     * from the finite `min`, so the run time does not declare it.
      */
-    value: fields.NumberField<{ required: true; nullable: true; integer: true; min: 0 }>;
+    value: fields.ExtendedNumberField<{ required: true; integer: true; min: 0 }>;
 
     /**
      * The units in which the duration value is expressed

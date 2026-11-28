@@ -1002,7 +1002,17 @@ declare class JournalEntry extends BaseJournalEntry.Internal.ClientDocument {
   constructor(data: JournalEntry.CreateData, context?: JournalEntry.ConstructionContext);
 
   /**
+   * Whether the current User has temporary Observer permission for this JournalEntry.
+   * @defaultValue `false`
+   * @internal
+   */
+  _temporaryObserver: boolean;
+
+  /**
    * A boolean indicator for whether or not the JournalEntry is visible to the current user in the directory sidebar
+   * @remarks Reading this clears
+   * {@link JournalEntry._temporaryObserver | `JournalEntry#_temporaryObserver`}, because temporary
+   * Observer permission must not make the JournalEntry visible in the sidebar.
    */
   get visible(): boolean;
 

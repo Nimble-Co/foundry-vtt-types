@@ -1118,6 +1118,13 @@ declare class JournalEntryPage<
   constructor(data: JournalEntryPage.CreateData<SubType>, context?: JournalEntryPage.ConstructionContext);
 
   /**
+   * Whether the current User has temporary Observer permission for this JournalEntryPage.
+   * @defaultValue `false`
+   * @internal
+   */
+  _temporaryObserver: boolean;
+
+  /**
    * The cached table of contents for this JournalEntryPage.
    */
   protected _toc: Record<string, JournalEntryPage.JournalEntryPageHeading>;
@@ -1128,6 +1135,14 @@ declare class JournalEntryPage<
   get toc(): Record<string, JournalEntryPage.JournalEntryPageHeading>;
 
   override get permission(): CONST.DOCUMENT_OWNERSHIP_LEVELS;
+
+  /**
+   * @remarks Returns at least `OBSERVER` while
+   * {@link JournalEntryPage._temporaryObserver | `JournalEntryPage#_temporaryObserver`} is set for the
+   * current User. Mirrors {@linkcode JournalEntry.getUserLevel | JournalEntry#getUserLevel}: a
+   * `LIMITED` compendium elevates to `OBSERVER` for journal content.
+   */
+  override getUserLevel(user?: User.Implementation): CONST.DOCUMENT_OWNERSHIP_LEVELS;
 
   /**
    * Return a reference to the Note instance for this Journal Entry Page in the current Scene, if any.
@@ -1158,6 +1173,12 @@ declare class JournalEntryPage<
   protected static _flattenTOC(
     nodes: JournalEntryPage.JournalEntryPageHeading[],
   ): Record<string, JournalEntryPage.JournalEntryPageHeading>;
+
+  /**
+   * Test whether an element should contribute a node to the table of contents.
+   * @param element - The element being visited
+   */
+  protected static _isHeading(element: HTMLElement): boolean;
 
   /**
    * Construct a table of contents node from a heading element.

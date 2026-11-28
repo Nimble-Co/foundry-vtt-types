@@ -213,6 +213,16 @@ declare abstract class BaseLevel extends Document<"Level", BaseLevel.Schema, any
 
   static override get schema(): SchemaField<BaseLevel.Schema>;
 
+  /**
+   * @remarks Added in v14.368. Defaults an absent `elevation.top` to `4 x` the grid distance of the
+   * parent Scene, or of {@linkcode foundry.documents.BaseScene.defaultGrid | BaseScene.defaultGrid}
+   * when there is no parent. The default was a fixed `20` before then.
+   */
+  protected override _initializeSource(
+    data: BaseLevel.CreateData | BaseLevel,
+    options?: DataModel.InitializeSourceOptions,
+  ): BaseLevel.Source;
+
   static override validateJoint(data: BaseLevel.Source): void;
 
   static override fromSource(source: BaseLevel.CreateData, context?: DataModel.FromSourceOptions): Level.Implementation;

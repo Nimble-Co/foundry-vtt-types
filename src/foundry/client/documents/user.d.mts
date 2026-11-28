@@ -927,6 +927,14 @@ declare namespace User {
      * @remarks Can't be `null` because it only has a parameter default and is eventually used as a divisor in `Canvas#_constrainView`
      */
     zoom: number;
+
+    /**
+     * The bounds within which a pulled view is kept.
+     * @defaultValue `"canvas"`
+     * @remarks Added in v14.371. Can't be `null` because it only has a parameter default, and a
+     * `null` would fall through to the unconstrained `"canvas"` branch anyway.
+     */
+    constrainPan: "canvas" | "scene";
   }> &
     NullishProps<{
       /**

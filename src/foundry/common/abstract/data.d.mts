@@ -2,6 +2,7 @@ import type { AnyMutableObject, AnyObject, EmptyObject, Identity, InexactPartial
 import type { DataField, SchemaField } from "../data/fields.d.mts";
 import type { fields } from "../data/_module.d.mts";
 import type { DataModelValidationFailure } from "../data/validation-failure.d.mts";
+import type Document from "./document.d.mts";
 
 type DataSchema = fields.DataSchema;
 
@@ -187,6 +188,12 @@ declare abstract class DataModel<
    * ```
    */
   static LOCALIZATION_PREFIXES: string[];
+
+  /**
+   * Get the Document that is nearest, which is either this instance if it's a Document or the nearest ancestor
+   * that is a Document. If there is no Document, null is returned.
+   */
+  getNearestDocument(): Document.Any | null;
 
   /**
    * Traverse the data model instance, obtaining the DataField definition for a field of a particular property.

@@ -62,7 +62,14 @@ declare namespace SocketInterface {
   }
 }
 
+/**
+ * An error that occurred handling a socket message.
+ * @remarks Added in v14.371.
+ */
+declare class SocketError extends Error {}
+
 export default SocketInterface;
+export { SocketError };
 
 declare abstract class AnySocketInterface extends SocketInterface {
   constructor(...args: never);

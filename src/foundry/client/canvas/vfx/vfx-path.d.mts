@@ -1,14 +1,17 @@
 import type { Identity } from "#utils";
-import type { VFXBasePathPoint, VFXPathGenerator, VFXPathPoint } from "./_types.d.mts";
+import type { VFXPathGenerator, VFXPathOptions, VFXPathPoint, VFXPosition } from "./_types.d.mts";
 
 /**
  * A class responsible for constructing a path of points used for animation.
  */
 declare class VFXPath {
   /**
-   * Construct a VFXPath by providing an array of base point data.
+   * Construct a VFXPath by providing an array of positions.
+   * @param points  - The points which give the path's shape
+   * @param options - Options which configure the path (default: `{}`)
+   * @remarks `options` was added in v14.371.
    */
-  constructor(points: VFXBasePathPoint[]);
+  constructor(points: VFXPosition[], options?: VFXPathOptions);
 
   /**
    * The array of points in the path
@@ -46,7 +49,7 @@ declare class VFXPath {
    * @param points     - Path points to construct
    * @param parameters - Additional parameters used to construct the path (default: `{}`)
    */
-  static create(pathName: string, points: VFXBasePathPoint[], parameters?: object): VFXPath;
+  static create(pathName: string, points: VFXPosition[], parameters?: object): VFXPath;
 }
 
 declare namespace VFXPath {

@@ -273,6 +273,20 @@ declare namespace Macro {
     author: fields.DocumentAuthorField<typeof BaseUser>;
 
     /**
+     * The _id of the User who approved the command of this Macro, or
+     * {@linkcode CONST.MACRO_APPROVAL_REQUIRED} if the command still needs approval
+     * @defaultValue `null`
+     */
+    approver: fields.StringField<{
+      required: true;
+      nullable: true;
+      blank: false;
+      initial: null;
+      validate: (a: string) => boolean;
+      validationError: string;
+    }>;
+
+    /**
      * An image file path which provides the thumbnail artwork for this Macro
      * @defaultValue `BaseMacro.DEFAULT_ICON`
      */
@@ -996,6 +1010,18 @@ declare namespace Macro {
     ? UnknownScope
     : (SubType extends "script" ? ScriptScope : never) | (SubType extends "chat" ? ScriptScope : never);
 
+  /**
+   * The options of {@link Macro.execute | `Macro#execute`}.
+   * @remarks Added in v14.371.
+   */
+  interface ExecuteOptions {
+    /**
+     * Open the sheet for a Gamemaster if the Macro requires approval
+     * @defaultValue `false`
+     */
+    promptApproval?: boolean | undefined;
+  }
+
   // Note: If extra types ever get added this will need to be updated to account for them, even if
   // just to return `undefined`.
   type ExecuteReturn<SubType extends Macro.SubType> =
@@ -1041,6 +1067,11 @@ declare class Macro<out SubType extends Macro.SubType = Macro.SubType> extends B
   get isAuthor(): boolean;
 
   /**
+   * Has this Macro been approved for execution by users other than its author?
+   */
+  get isApproved(): boolean;
+
+  /**
    * Test whether the current user is capable of executing a Macro script
    */
   get canExecute(): boolean;
@@ -1059,15 +1090,19 @@ declare class Macro<out SubType extends Macro.SubType = Macro.SubType> extends B
 
   /**
    * Execute the Macro command.
-   * @param scope - Macro execution scope which is passed to script macros
+   * @param scope   - Macro execution scope which is passed to script macros
+   * @param options - Options which modify how the Macro is executed
    * @returns A promise containing a created {@linkcode ChatMessage} (or `undefined`) if a chat
    *          macro or the return value if a script macro. A void return is possible if the user
    *          is not permitted to execute macros or a script macro execution fails.
-   * @remarks Forwards to either `#executeChat` or `#executeScript`
+   * @remarks Forwards to either `#executeChat` or `#executeScript`.
+   *
+   * v14.371 added the `options` parameter.
    */
-  execute(scope?: Macro.ExecuteScope<SubType>): Macro.ExecuteReturn<SubType>;
+  // options: not null (destructured)
+  execute(scope?: Macro.ExecuteScope<SubType>, options?: Macro.ExecuteOptions): Macro.ExecuteReturn<SubType>;
 
-  /** @remarks Returns `this.execute({event})` */
+  /** @remarks Returns `this.execute({ event }, { promptApproval: true })`. The option was added in v14.371. */
   override _onClickDocumentLink(event: MouseEvent): Macro.ExecuteReturn<SubType>;
 
   // _onCreate is overridden but with no signature changes from its definition in BaseMacro.

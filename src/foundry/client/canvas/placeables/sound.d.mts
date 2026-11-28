@@ -34,13 +34,13 @@ declare class AmbientSound extends ShapePlaceableObject<AmbientSoundDocument.Imp
   /**
    * The Sound which manages playback for this AmbientSound effect
    * @defaultValue `undefined`
-   * @remarks Only `undefined` prior to {@link AmbientSound.sync | `AmbientSound#sync`}
-   * or {@link AmbientSound._onUpdate | `AmbientSound#_onUpdate`} being called (the
-   * former likely via {@link SoundsLayer._syncPositions | `SoundsLayer#_syncPositions`})
+   * @remarks Since v14.368 this initializes to `null`, so it is never `undefined`. The sound
+   * management itself moved to {@linkcode foundry.canvas.sources.PointSoundSource | PointSoundSource}.
    *
-   * Set `null` if this sound's document has either no `path` or no `id` (e.g if its a preview, for the latter)
+   * Stays `null` if this sound's document has either no `path` or no `id` (for example a preview, for
+   * the latter).
    */
-  sound: Sound | null | undefined;
+  sound: Sound | null;
 
   /**
    * A SoundSource object which manages the area of effect for this ambient sound

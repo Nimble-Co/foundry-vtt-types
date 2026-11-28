@@ -20,6 +20,13 @@ export default class HTMLEnrichedContentElement extends HTMLElement {
   connectedCallback(): void;
 
   /**
+   * @remarks Added in v14.371. Aborts the signal that
+   * {@link HTMLEnrichedContentElement.connectedCallback | `connectedCallback`} passed to the enricher
+   * `onRender` callback.
+   */
+  disconnectedCallback(): void;
+
+  /**
    * Fire a callback on change to an observed attribute.
    * @param attrName - The name of the attribute
    * @param oldValue - The old value: null indicates the attribute was not present.

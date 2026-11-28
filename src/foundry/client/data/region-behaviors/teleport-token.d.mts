@@ -1,3 +1,4 @@
+import type { AnyMutableObject } from "#utils";
 import type RegionBehaviorType from "./base.d.mts";
 import fields = foundry.data.fields;
 
@@ -26,6 +27,16 @@ declare class TeleportTokenRegionBehaviorType extends RegionBehaviorType<Telepor
    * @internal
    */
   static _confirmQuery(queryData: { behaviorUuid: string; token: string }): Promise<boolean>;
+
+  /**
+   * @remarks
+   * Shims:
+   * - `destination` to `destinations` (since v14, no specified end)
+   */
+  static override migrateData(
+    source: AnyMutableObject,
+    options?: foundry.abstract.DataModel.MigrateDataOptions,
+  ): AnyMutableObject;
 }
 
 export default TeleportTokenRegionBehaviorType;

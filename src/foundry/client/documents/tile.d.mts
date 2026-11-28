@@ -988,6 +988,13 @@ declare class TileDocument extends BaseTile.Internal.CanvasDocument {
 
   override prepareDerivedData(): void;
 
+  /**
+   * Format the file name of a texture as words, such as `"Tree Fir Small 01"` from
+   * `"TreeFir_Small01.webp"`.
+   * @internal
+   */
+  static _formatTextureName(src: string): string;
+
   /*
    * After this point these are not really overridden methods.
    * They are here because Foundry's documents are complex and have lots of edge cases.

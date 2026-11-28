@@ -202,6 +202,46 @@ declare global {
      * @remarks v14.364 corrected the type of {@linkcode CONFIG.Actor | CONFIG.Actor.trackableAttributes}
      * from `Record<string, string>` and documented both members as optional.
      */
+
+    /**
+     * Configuration for the Measured Template Mode of Regions.
+     * @remarks Added in v14.370 by {@linkcode CONFIG.Region | CONFIG.Region.templateModeConfig}.
+     */
+    interface RegionTemplateModeConfig {
+      /** The types of shapes that are available. */
+      shapeTypes: string[];
+
+      /** The cone angle. */
+      coneAngle: number;
+
+      /** The cone curvature. */
+      coneCurvature: "round" | "flat" | "semicircle";
+
+      /** The alignment of the ring, a number between 0 and 1. */
+      ringAlignment: number;
+
+      /** Whether the shapes are grid-based. */
+      gridBased: boolean;
+
+      /** The color used to highlight the Region. The user's color by default. */
+      color?: string | undefined;
+
+      /** The configuration of the constraint that walls impose on the shapes of the Region. */
+      restriction?: RegionDocument.InitializedData["restriction"] | undefined;
+
+      /** The visibility of the Region, from {@linkcode CONST.REGION_VISIBILITY}. */
+      visibility?: CONST.REGION_VISIBILITY | undefined;
+
+      /** Whether the true shapes of the Region or the grid spaces that it covers are highlighted. */
+      highlightMode?: "shapes" | "coverage" | undefined;
+
+      /** Are measurements displayed for the Region? */
+      displayMeasurements?: boolean | undefined;
+
+      /** An object of optional key/value flags. */
+      flags?: Record<string, Record<string, unknown>> | undefined;
+    }
+
     interface TrackableAttribute {
       /** Paths to attributes that have both a value and a max property. */
       bar?: string[] | undefined;
@@ -2013,6 +2053,26 @@ declare global {
        * @remarks Initialized by `Localization#initialize`, is undefined until `i18nInit`
        */
       typeLabels?: Record<"base", string>;
+
+      /**
+       * Configuration of the Measured Template Mode of Regions.
+       * @remarks Added in v14.370. `gridBased` was added in the same build by a later fix.
+       * @defaultValue
+       * ```js
+       * {
+       *   shapeTypes: ["rectangle", "circle", "cone", "ring", "line", "emanation", "grid"],
+       *   coneAngle: 60,
+       *   coneCurvature: "round",
+       *   ringAlignment: 1,
+       *   gridBased: false,
+       *   restriction: {enabled: true, type: "move"},
+       *   visibility: CONST.REGION_VISIBILITY.ALWAYS,
+       *   highlightMode: "coverage",
+       *   displayMeasurements: true
+       * }
+       * ```
+       */
+      templateModeConfig: CONFIG.RegionTemplateModeConfig;
     };
 
     /**
@@ -2239,6 +2299,12 @@ declare global {
 
       /** @defaultValue `typeof Wall` */
       objectClass: ConfiguredObjectClassOrDefault<typeof placeables.Wall>;
+
+      /**
+       * @defaultValue `typeof DoorMesh`
+       * @remarks Added in v14.371 with the `DoorMesh` state-update extension points.
+       */
+      doorMeshClass: foundry.canvas.containers.DoorMesh.AnyConstructor;
 
       /** @defaultValue `typeof WallsLayer` */
       layerClass: canvasLayers.WallsLayer.AnyConstructor;

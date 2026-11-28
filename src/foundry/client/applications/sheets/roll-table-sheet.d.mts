@@ -1,5 +1,6 @@
 import type { AnyObject, DeepPartial, Identity } from "#utils";
 import type DocumentSheetV2 from "../api/document-sheet.d.mts";
+import type { HTMLProseMirrorElement } from "../elements/_module.d.mts";
 import type HandlebarsApplicationMixin from "../api/handlebars-application.d.mts";
 
 import ApplicationV2 = foundry.applications.api.ApplicationV2;
@@ -107,6 +108,11 @@ declare class RollTableSheet<
   ): Promise<void>;
 
   protected override _onRender(context: DeepPartial<RenderContext>, options: DeepPartial<RenderOptions>): Promise<void>;
+
+  /**
+   * @remarks Added in v14.370. Adds its own plugins to the record that `super` prepared.
+   */
+  protected override _onConfigurePlugins(event: HTMLProseMirrorElement.PluginsEvent): void;
 
   protected override _onRevealSecret(event: Event): void;
 

@@ -91,9 +91,13 @@ declare class ParticleGenerator {
   mode: ParticleGenerator.Mode;
 
   /**
-   * The parent container which receives the internal particle container.
+   * The parent container which receives the internal particle container, or its property name on
+   * `canvas`. A name is resolved when the generator is constructed.
+   * @defaultValue `null`, which means `canvas.primary`
+   * @remarks `string | null` was added in v14.370; passing an unresolvable name previously crashed the
+   * canvas.
    */
-  container: PIXI.Container;
+  container: PIXI.Container | string | null;
 
   /**
    * An optional anchor used to attach areas and behaviors.

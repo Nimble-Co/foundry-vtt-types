@@ -212,6 +212,12 @@ declare class ApplicationConfiguration extends DataModel<ApplicationConfiguratio
   static override migrateData(source: AnyMutableObject, options?: DataModel.MigrateDataOptions): AnyMutableObject;
 
   /**
+   * @remarks Added in v14.371. Throws `"no port or Unix socket configured"` unless at least one of
+   * `port` and `unixSocket` is set.
+   */
+  static override validateJoint(data: fields.SchemaField.SourceData<ApplicationConfiguration.Schema>): void;
+
+  /**
    * Validate a port assignment.
    * @param port - The requested port
    * @throws An error if the requested port is invalid

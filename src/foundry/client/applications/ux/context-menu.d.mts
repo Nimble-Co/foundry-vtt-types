@@ -57,6 +57,12 @@ declare class ContextMenu<UsesJQuery extends boolean = true> {
   get element(): HTMLElement;
 
   /**
+   * Additional CSS classes to apply to the outermost element.
+   * @remarks Added in v14.369, so that a caller can set a configured CSS class on the menu.
+   */
+  protected _classes: string[];
+
+  /**
    * A CSS selector to identify context menu targets.
    * @defaultValue `container.attr("id")`
    */
@@ -322,6 +328,14 @@ declare namespace ContextMenu {
      * @defaultValue `false`
      */
     fixed?: boolean | undefined;
+
+    /**
+     * Additional CSS classes to apply to the outermost element.
+     * @defaultValue `[]`
+     * @remarks Added in v14.369. Stored on
+     * {@link ContextMenu._classes | `ContextMenu#_classes`}.
+     */
+    classes?: string[] | undefined;
   }
 
   interface CreateOptions<IsJQuery extends boolean = true> extends ConstructorOptions<IsJQuery> {

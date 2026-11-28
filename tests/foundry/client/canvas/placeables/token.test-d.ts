@@ -96,7 +96,8 @@ expectTypeOf(token.inCombat).toBeBoolean();
 expectTypeOf(token.combatant).toEqualTypeOf<Combatant.Stored>();
 expectTypeOf(token.isTargeted).toBeBoolean();
 expectTypeOf(token.isDragged).toBeBoolean();
-expectTypeOf(token.detectionModes).toEqualTypeOf<Record<string, { enabled: boolean; range: number | null }>>();
+// `range` is an ExtendedNumberField since 14.370: a source `null` initializes as `Infinity`
+expectTypeOf(token.detectionModes).toEqualTypeOf<Record<string, { enabled: boolean; range: number }>>();
 expectTypeOf(token.isVisible).toBeBoolean();
 
 // v14.367: `#testCulled` became `_testCulled`.

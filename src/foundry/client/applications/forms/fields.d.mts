@@ -145,6 +145,12 @@ interface _FormInputConfig<FormInputValue = unknown> {
    */
   classes: string;
 
+  /**
+   * The autocomplete attribute value
+   * @remarks Added in v14.371. {@linkcode setInputAttributes} sets the attribute only when the value is truthy.
+   */
+  autocomplete: string;
+
   // `input` omitted here and added in `DataField.ToFormInput`
 }
 
@@ -419,6 +425,7 @@ export interface PreparedSelectOptionGroup {
 /** The attributes that {@linkcode setInputAttributes} cares about */
 export type InputAttribute =
   | "aria"
+  | "autocomplete"
   | "autofocus"
   | "classes"
   | "dataset"

@@ -1,5 +1,6 @@
 import type { DeepPartial, Identity } from "#utils";
 import type ApplicationV2 from "./application.d.mts";
+import type { HTMLProseMirrorElement } from "../elements/_module.d.mts";
 import type FormDataExtended from "../ux/form-data-extended.d.mts";
 
 import Document = foundry.abstract.Document;
@@ -160,6 +161,11 @@ declare class DocumentSheetV2<
   protected override _onRender(context: DeepPartial<RenderContext>, options: DeepPartial<RenderOptions>): Promise<void>;
 
   protected override _onClose(options: DeepPartial<RenderOptions>): void;
+
+  /**
+   * @remarks Added in v14.370. Adds its own plugins to the record that `super` prepared.
+   */
+  protected override _onConfigurePlugins(event: HTMLProseMirrorElement.PluginsEvent): void;
 
   protected override _onChangeForm(formConfig: ApplicationV2.FormConfiguration, event: Event): void;
 

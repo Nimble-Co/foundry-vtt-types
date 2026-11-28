@@ -23,6 +23,12 @@ declare class RegionDocument extends BaseRegion.Internal.CanvasDocument {
   constructor(data: RegionDocument.CreateData, context?: RegionDocument.ConstructionContext);
 
   /**
+   * @remarks Always `true` for a Gamemaster. Otherwise `false` while the Region, or the Token it is
+   * attached to, is hidden; else the `OBSERVER` permission test for the current User.
+   */
+  override get visible(): boolean;
+
+  /**
    * Does this Region have a single shape that is not a hole?
    */
   get isSingleShape(): boolean;
@@ -251,6 +257,14 @@ declare class RegionDocument extends BaseRegion.Internal.CanvasDocument {
    * @internal
    */
   protected static _activateSocketListeners(socket: WebSocket): void;
+
+  /**
+   * Trigger the status and enter/exit events of Regions whose prepared hidden state has changed.
+   * @param regions - The Regions which became hidden or unhidden
+   * @param user    - The User who triggered the change
+   * @internal
+   */
+  static _onHiddenChange(regions: Iterable<RegionDocument.Implementation>, user: User.Implementation): void;
 
   /**
    * Trigger the Region event.
@@ -655,20 +669,26 @@ declare namespace RegionDocument {
       {
         /**
          * The bottom elevation level where the Region begins to take effect
-         * @remarks if bottom is `null`, it is treated as `-Infinity`
          * @defaultValue `null`
+         * @remarks The run time option is `extension: -Infinity`. A source value of `null`
+         * initializes as `-Infinity`. TypeScript has no literal type for `-Infinity`, so the option
+         * type is `number`.
          */
-        bottom: fields.NumberField<{
+        bottom: fields.ExtendedNumberField<{
           required: true;
+          extension: number;
         }>;
 
         /**
          * The top elevation level where the Region's effect ends
-         * @remarks if top is `null`, it is treated as `Infinity`
          * @defaultValue `null`
+         * @remarks The run time option is `extension: Infinity`. A source value of `null`
+         * initializes as `Infinity`. TypeScript has no literal type for `Infinity`, so the option
+         * type is `number`.
          */
-        top: fields.NumberField<{
+        top: fields.ExtendedNumberField<{
           required: true;
+          extension: number;
         }>;
 
         /**

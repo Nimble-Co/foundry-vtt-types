@@ -322,6 +322,27 @@ declare class CompendiumCollection<
   duplicateCompendium({ label }?: CompendiumCollection.DuplicateCompendiumOptions): Promise<this>;
 
   /**
+   * Prompt the user for options when duplicating a compendium pack.
+   * @param options - Dialog options.
+   * @remarks Added in v14.371. The options are merged into a {@linkcode DialogV2.confirm} config.
+   * Resolves to `undefined` if the dialog is dismissed or no label is given.
+   */
+  duplicateCompendiumDialog(options?: DialogV2.ConfirmConfig): Promise<this | undefined>;
+
+  /**
+   * Prompt the user for options when unlocking a compendium.
+   * @param options - Dialog options.
+   * @remarks Added in v14.371. Locks at once, without a dialog, when the pack is unlocked. Otherwise
+   * the options are merged into a {@linkcode DialogV2.wait} config, and the `"duplicate"` choice
+   * forwards them to
+   * {@link CompendiumCollection.duplicateCompendiumDialog | `duplicateCompendiumDialog`}.
+   *
+   * Resolves to `undefined` if the dialog is cancelled or dismissed. A `world` pack, and a `module`
+   * pack with neither a download nor a manifest, skip the confirmation and unlock directly.
+   */
+  toggleLockDialog(options?: DialogV2.WaitOptions): Promise<this | undefined>;
+
+  /**
    * Migrate a compendium pack.
    * This operation re-saves all documents within the compendium pack to disk, applying the current data model.
    * If the document type has system data, the latest system data template will also be applied to all documents.
